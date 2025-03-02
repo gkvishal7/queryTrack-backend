@@ -1,5 +1,9 @@
 package com.vishal.queryTrack.repo;
 
-public class UserRepo {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.vishal.queryTrack.models.User;
+
+public interface UserRepo extends JpaRepository<User, Long> {
     
 }

@@ -24,7 +24,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public String postMethodName(@RequestBody String entity) {
+    public String logout(@RequestBody String entity) {
         return "Logging out";
     }
     
