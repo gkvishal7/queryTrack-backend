@@ -2,6 +2,7 @@ package com.vishal.queryTrack.dto;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.vishal.queryTrack.models.enums.QueryStatus;
 
 import lombok.AllArgsConstructor;
@@ -13,15 +14,14 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Query {
-
-    private Long queryId;  
-    private LocalDateTime queryDateTime;
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class QueryResponse {
+    
+    private Long queryId;
     private String queryTitle;
     private String queryDescription;
     private QueryStatus queryStatus;
-    private String username;
+    private LocalDateTime queryDateTime;
     private String emailId;
 
-    
 }
