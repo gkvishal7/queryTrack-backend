@@ -12,5 +12,6 @@ import lombok.Setter;
 public class QueryRequest 
 {
     private String queryTitle;
-    private String queryDescription;   
+    private String queryDescription;
+    private String queryStatus;
 }

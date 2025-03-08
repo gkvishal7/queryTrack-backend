@@ -4,9 +4,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.vishal.queryTrack.dto.QueryRequest;
 import com.vishal.queryTrack.dto.QueryResponse;
@@ -52,6 +54,31 @@ public class QueryService {
         queryRepo.save(query);
 
         return "Query added successfully";
+    }
+
+    public String updateQuery(QueryRequest request, Long queryId) 
+{
+        Query query = queryRepo.findById(queryId)
+            .orElseThrow(() -> new IllegalArgumentException("Query not found"));
+
+        String emailId = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepo.findByEmailId(emailId)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        if (!query.getUser().getId().equals(user.getId()) && user.getRole() != UserRole.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to update this query");
+        }
+
+        if (request.getQueryTitle() != null) query.setTitle(request.getQueryTitle());
+        if (request.getQueryDescription() != null) query.setDescription(request.getQueryDescription());
+
+        if (request.getQueryStatus() != null) {
+            QueryStatus status = QueryStatus.valueOf(request.getQueryStatus().toUpperCase());
+            query.setStatus(status);
+        }
+
+        queryRepo.save(query);
+        return "Query updated successfully";
     }
 
     private List<QueryResponse> fetchQueriesForUser()
