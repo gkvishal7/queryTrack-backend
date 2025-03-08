@@ -22,7 +22,8 @@ public class JwtService {
     @Value("${jwt.issuer}")
     private String ISSUER;
 
-    private final long EXPIRATION_TIME = 1000 * 60 * 120;
+    private final long ACCESS_TOKEN_EXPIRATION = 1000 * 60 * 120;
+    private final long REFRESH_TOKEN_EXPIRATION = 1000 * 60 * 60 * 24 * 7;
 
     private SecretKey secretKey;
 
@@ -33,19 +34,29 @@ public class JwtService {
         }
         this.secretKey = Keys.hmacShaKeyFor(SECRET.getBytes());
     }
-    
 
-    public String generateToken(String emailId)
+    private String generateToken(String emailId, Long userId, long expirationTime)
     {
         return Jwts.builder()
                 .claims()
                 .subject(emailId)
+                .add("userId", userId)
                 .issuer(ISSUER)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .expiration(new Date(System.currentTimeMillis() + expirationTime))
                 .and()
                 .signWith(secretKey)
                 .compact();
+    }
+    
+    public String generateAccessToken(String emailId, Long userId)
+    {
+        return generateToken(emailId, userId, ACCESS_TOKEN_EXPIRATION);
+    }
+
+    public String generateRefreshToken(String username, Long userId) 
+    {
+        return generateToken(username, userId, REFRESH_TOKEN_EXPIRATION);
     }
 
     public Claims extractClaims(String token)
