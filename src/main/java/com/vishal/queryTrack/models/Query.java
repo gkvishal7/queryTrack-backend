@@ -4,7 +4,6 @@ package com.vishal.queryTrack.models;
 import java.time.LocalDateTime;
 
 import com.vishal.queryTrack.models.enums.QueryStatus;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -41,7 +40,7 @@ public class Query {
     @Enumerated(EnumType.STRING)
     private QueryStatus status;
 
-    @ManyToOne(cascade = CascadeType.REMOVE)
+    @ManyToOne()
     @JoinColumn(name = "user_id", nullable= false)
     private User user;
 
