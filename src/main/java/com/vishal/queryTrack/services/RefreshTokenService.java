@@ -1,6 +1,7 @@
 package com.vishal.queryTrack.services;
 
 import java.time.Instant;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -20,12 +21,22 @@ public class RefreshTokenService
 
     public RefreshToken createRefreshToken(User user, String refreshToken) 
     {
-        RefreshToken token = new RefreshToken();
-        token.setUser(user);
-        token.setToken(refreshToken);
-        token.setExpiryDate(Instant.now().plusSeconds(7 * 24 * 60 * 60));
+        Optional<RefreshToken> existingToken = tokenRepo.findByUser(user);
 
-        return tokenRepo.save(token);
+        if(existingToken.isPresent()){
+            RefreshToken token = existingToken.get();
+            token.setToken(refreshToken);
+            token.setExpiryDate(Instant.now().plusSeconds(7 * 24 * 60 * 60));
+            return tokenRepo.save(token);
+
+        }else{
+            RefreshToken token = new RefreshToken();
+            token.setUser(user);
+            token.setToken(refreshToken);
+            token.setExpiryDate(Instant.now().plusSeconds(7 * 24 * 60 * 60));
+
+            return tokenRepo.save(token);
+        }
     }
 
     public RefreshToken fetchRefreshToken(String token) 
@@ -43,9 +54,12 @@ public class RefreshTokenService
     }
 
     public void deleteRefreshToken(String refreshToken) {
-        RefreshToken token = tokenRepo.findByToken(refreshToken)
-            .orElseThrow(() -> new RuntimeException("Refresh token not found"));
-
-        tokenRepo.delete(token);
+        Optional<RefreshToken> token = tokenRepo.findByToken(refreshToken.substring(1, refreshToken.length()-1));
+        if(token.isEmpty())
+            throw new RuntimeException("Refresh token not found");
+        else{
+            tokenRepo.delete(token.get());
+        }
+    
     }
 }

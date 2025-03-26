@@ -31,7 +31,7 @@ public class AuthController {
     {
         Map<String, Object> response = authService.register(request);
 
-        if (response.containsKey("Error")) {
+        if (response.containsKey("Message")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -42,7 +42,7 @@ public class AuthController {
     {
         Map<String, Object> response = authService.login(request);
 
-        if (response.containsKey("Error")) {
+        if (response.containsKey("Message")) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
         return ResponseEntity.ok(response);
@@ -51,14 +51,14 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Map<String, Object>> logout(@RequestBody String refreshToken) 
     {
-
+        
         if(refreshToken == null || refreshToken.isEmpty())
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("Error", "Refresh token is required"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("Message", "Refresh token is required"));
             
         Map<String, Object> response =  authService.logout(refreshToken);
 
-        if (response.containsKey("Error")) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        if (response.containsKey("Message")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);   
         }
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

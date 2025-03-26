@@ -46,6 +46,16 @@ public class AuthService {
         return false;
     }
 
+    private boolean isPhoneNumberExist(String phoneNumber)
+    {
+        System.out.println(phoneNumber);
+        Optional<User> user = userRepo.findByPhoneNumber(phoneNumber);
+        if(user.isPresent())
+            return true;
+        
+        return false;
+    }
+
     public Map<String, Object> login(LoginRequest request){
        try{
             Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getEmailId(), request.getPassword()));
@@ -63,22 +73,29 @@ public class AuthService {
             response.put("accessToken", accessToken);
             response.put("refreshToken", savedRefreshToken.getToken());
             response.put("emailId", user.getEmailId());
+            response.put("username", user.getUsername());
+            response.put("phoneNumber", user.getPhoneNumber());
+            response.put("role", user.getRole());
 
             return response;
 
         }catch(BadCredentialsException ex){
-            return Map.of("Error", "Invalid Credentials");
+            return Map.of("Message", "Invalid Credentials");
         }
 
     }
 
     public Map<String, Object> register(RegisterRequest request)
     {
-        User user = new User();
         boolean isUserPresent = isUserExist(request.getEmailId());
         if(isUserPresent)
-            return Map.of("Error", "User already exist");
+        return Map.of("Message", "User with this Email already exist");
         
+        boolean isPhoneNumberPresent = isPhoneNumberExist(request.getPhoneNumber());
+        if(isPhoneNumberPresent)
+        return Map.of("Message", "Please Enter a different Phone Number");
+        
+        User user = new User();
         user.setEmailId(request.getEmailId());
         user.setUsername(request.getUsername());
         user.setPhoneNumber(request.getPhoneNumber());
@@ -100,6 +117,9 @@ public class AuthService {
         response.put("accessToken", accessToken);
         response.put("refreshToken", savedRefreshToken.getToken());
         response.put("emailId", user.getEmailId());
+        response.put("username", user.getUsername());
+        response.put("phoneNumber", user.getPhoneNumber());
+        response.put("role", user.getRole());
 
         return response;
     }
@@ -108,7 +128,7 @@ public class AuthService {
          try {
             refreshTokenService.deleteRefreshToken(refreshToken);
         } catch (Exception e) {
-            return Map.of("Error", "Invalid Refresh Token");
+            return Map.of("Message", "Problem in logging out");
         }
 
         return Map.of("Success", "Logged Out Successfully");
