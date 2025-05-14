@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import com.vishal.queryTrack.dto.GenericResponse;
+import com.vishal.queryTrack.dto.AuthResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -56,7 +58,7 @@ public class AuthService {
         return false;
     }
 
-    public Map<String, Object> login(LoginRequest request){
+    public GenericResponse<?> login(LoginRequest request){
        try{
             Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getEmailId(), request.getPassword()));
             
@@ -69,37 +71,59 @@ public class AuthService {
 
             RefreshToken savedRefreshToken = refreshTokenService.createRefreshToken(user, refreshToken);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("accessToken", accessToken);
-            response.put("refreshToken", savedRefreshToken.getToken());
-            response.put("emailId", user.getEmailId());
-            response.put("username", user.getUsername());
-            response.put("phoneNumber", user.getPhoneNumber());
-            response.put("role", user.getRole());
+            AuthResponse response = AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(savedRefreshToken.getToken())
+                .emailId(user.getEmailId())
+                .username(user.getUsername())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .build();
 
-            return response;
+//            Map<String, Object> response = new HashMap<>();
+//            response.put("accessToken", accessToken);
+//            response.put("refreshToken", savedRefreshToken.getToken());
+//            response.put("emailId", user.getEmailId());
+//            response.put("username", user.getUsername());
+//            response.put("phoneNumber", user.getPhoneNumber());
+//            response.put("role", user.getRole());
 
-        }catch(BadCredentialsException ex){
-            return Map.of("Message", "Invalid Credentials");
-        }
+            return GenericResponse.builder()
+                .data(response)
+                .build();
 
+            }catch(BadCredentialsException ex){
+               return GenericResponse.builder()
+                   .message("Invalid Credentials")
+                   .build();
+            }
     }
 
-    public Map<String, Object> register(RegisterRequest request)
+    public GenericResponse<?> register(RegisterRequest request)
     {
         boolean isUserPresent = isUserExist(request.getEmailId());
         if(isUserPresent)
-        return Map.of("Message", "User with this Email already exist");
+            return GenericResponse.builder()
+                .message("User with this Email already exist")
+                .build();
         
         boolean isPhoneNumberPresent = isPhoneNumberExist(request.getPhoneNumber());
         if(isPhoneNumberPresent)
-        return Map.of("Message", "Please Enter a different Phone Number");
+            return GenericResponse.builder()
+                .message("Please Enter a different Phone Number")
+                .build();
         
-        User user = new User();
-        user.setEmailId(request.getEmailId());
-        user.setUsername(request.getUsername());
-        user.setPhoneNumber(request.getPhoneNumber());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        User user =  User.builder()
+            .emailId(request.getEmailId())
+            .username(request.getUsername())
+            .phoneNumber(request.getPhoneNumber())
+            .password(passwordEncoder.encode(request.getPassword()))
+            .build();
+
+//        user.setEmailId(request.getEmailId());
+//        user.setUsername(request.getUsername());
+//        user.setPhoneNumber(request.getPhoneNumber());
+//        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         if(request.getEmailId().equals("admin@gmail.com"))
             user.setRole(UserRole.ADMIN);
@@ -113,41 +137,59 @@ public class AuthService {
 
         RefreshToken savedRefreshToken = refreshTokenService.createRefreshToken(user, refreshToken);
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("accessToken", accessToken);
-        response.put("refreshToken", savedRefreshToken.getToken());
-        response.put("emailId", user.getEmailId());
-        response.put("username", user.getUsername());
-        response.put("phoneNumber", user.getPhoneNumber());
-        response.put("role", user.getRole());
+        AuthResponse response = AuthResponse.builder()
+                                        .accessToken(accessToken)
+                                        .refreshToken(savedRefreshToken.getToken())
+                                        .emailId(user.getEmailId())
+                                        .username(user.getUsername())
+                                        .phoneNumber(user.getPhoneNumber())
+                                        .role(user.getRole())
+                                        .build();
 
-        return response;
+        return GenericResponse.builder()
+            .data(response)
+            .build();
     }
 
-    public Map<String, Object> logout(String refreshToken){
+    public GenericResponse<?> logout(RefreshToken refreshToken){
          try {
-            refreshTokenService.deleteRefreshToken(refreshToken);
+            refreshTokenService.deleteRefreshToken(refreshToken.getToken());
         } catch (Exception e) {
-            return Map.of("Message", "Problem in logging out");
+            return GenericResponse.builder()
+                .message("Problem in Logging out")
+                .build();
         }
 
-        return Map.of("Success", "Logged Out Successfully");
+        return GenericResponse.builder()
+            .message("Logged Out Successfully")
+            .build();
     }
 
-    public Map<String, Object> refresh(String refreshToken)
+    public GenericResponse<?> refresh(RefreshToken refreshToken)
     {
         try{
 
-            RefreshToken storedToken = refreshTokenService.fetchRefreshToken(refreshToken);
+            RefreshToken storedToken = refreshTokenService.fetchRefreshToken(refreshToken.getToken());
         
             String accessToken = jwtService.generateAccessToken(storedToken.getUser().getEmailId(), storedToken.getUser().getId());
-        
-            Map<String, Object> response = new HashMap<>();
-            response.put("accessToken", accessToken);
-    
-            return response;
+            AuthResponse authResponse = AuthResponse.builder().accessToken(accessToken).build();
+
+            return GenericResponse.builder().data(authResponse).build();
+
         }catch(Exception e){
-            return Map.of("Error", "Invalid Refresh Token");
+            return GenericResponse.builder().message("Invalid Refresh Token").build();
+        }
+
+    }
+
+    public String deleteUser(Long userId )
+    {
+        try{
+
+           userRepo.deleteById(userId);
+            return "Deleted Successfully";
+        }catch(Exception e){
+            return "Error Deleting";
         }
 
     }

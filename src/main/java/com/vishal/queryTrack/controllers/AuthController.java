@@ -2,13 +2,11 @@ package com.vishal.queryTrack.controllers;
 
 import java.util.Map;
 
+import com.vishal.queryTrack.dto.GenericResponse;
+import com.vishal.queryTrack.models.RefreshToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import com.vishal.queryTrack.dto.LoginRequest;
 import com.vishal.queryTrack.dto.RegisterRequest;
@@ -27,51 +25,63 @@ public class AuthController {
     }
     
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> register(@RequestBody RegisterRequest request)
+    public ResponseEntity<GenericResponse<?>> register(@RequestBody RegisterRequest request)
     {
-        Map<String, Object> response = authService.register(request);
+        GenericResponse<?> response = authService.register(request);
 
-        if (response.containsKey("Message")) {
+        if (response.getMessage() != null && response.getData() == null ) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login( @RequestBody LoginRequest request)
+    public ResponseEntity<GenericResponse<?>> login( @RequestBody LoginRequest request)
     {
-        Map<String, Object> response = authService.login(request);
+        GenericResponse<?> response = authService.login(request);
 
-        if (response.containsKey("Message")) {
+        if (response.getMessage() != null && response.getData() == null ) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, Object>> logout(@RequestBody String refreshToken) 
+    public ResponseEntity<GenericResponse<?>> logout(@RequestBody RefreshToken refreshToken)
     {
         
-        if(refreshToken == null || refreshToken.isEmpty())
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("Message", "Refresh token is required"));
-            
-        Map<String, Object> response =  authService.logout(refreshToken);
+        if(refreshToken.getToken() == null || refreshToken.getToken().isEmpty())
+        {
+            GenericResponse<?> response = GenericResponse.builder().message("Refresh Token is required").build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
 
-        if (response.containsKey("Message")) {
+        GenericResponse<?> response =  authService.logout(refreshToken);
+
+        if (response.getMessage() != null && response.getData() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);   
         }
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping("/refresh")
-    public ResponseEntity<Map<String, Object>> refresh(@RequestBody Map<String, String> request) 
+    public ResponseEntity<GenericResponse<?>> refresh(@RequestBody RefreshToken refreshToken)
     {
-        Map<String, Object> response = authService.refresh(request.get("refreshToken"));
+        GenericResponse<?> response = authService.refresh(refreshToken);
 
-        if (response.containsKey("Error")) {
+        if (response.getMessage() != null && response.getData() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/deleteUser")
+    public ResponseEntity<String> deleteUser(@RequestBody Map<String, Long> userId)
+    {
+        System.out.println(userId);
+        Long id = userId.get("userId");
+        String response = authService.deleteUser(id);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
 
