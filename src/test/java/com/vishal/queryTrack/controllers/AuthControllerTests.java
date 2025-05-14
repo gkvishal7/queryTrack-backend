@@ -1,0 +1,120 @@
+package com.vishal.queryTrack.controllers;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vishal.queryTrack.dto.AuthResponse;
+import com.vishal.queryTrack.dto.GenericResponse;
+import com.vishal.queryTrack.dto.LoginRequest;
+import com.vishal.queryTrack.dto.RegisterRequest;
+import com.vishal.queryTrack.models.enums.UserRole;
+import com.vishal.queryTrack.services.AuthService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+
+@WebMvcTest(AuthController.class)
+@Import(AuthControllerTests.NoSecurityConfig.class)
+public class AuthControllerTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private AuthService authService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private RegisterRequest registerRequest;
+    private LoginRequest loginRequest;
+
+    private final AuthResponse authResponse = new AuthResponse(
+        "accessToken", "refreshToken", "user@gmail.com", "user", "1234567890", UserRole.USER
+    );
+
+    private GenericResponse positiveMockResponse = GenericResponse.builder()
+        .data(authResponse)
+        .message("")
+        .build();
+
+    private GenericResponse negativeMockResponse = GenericResponse.builder()
+        .message("Invalid Credentials")
+        .build();
+
+    @TestConfiguration
+    static class NoSecurityConfig {
+        @Bean
+        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+            http.csrf(customizer -> customizer.disable())
+                .authorizeHttpRequests( request -> request.anyRequest().permitAll());
+
+            return http.build();
+        }
+    }
+
+    @BeforeEach
+    void setup() {
+        loginRequest = new LoginRequest("user@gmail.com", "password@user");
+        registerRequest = new RegisterRequest("user", "user@gmail.com", "1234567890", "password@user");
+    }
+
+    @Test
+    void registerTest_success() throws Exception {
+
+        String jsonRegisterRequest = objectMapper.writeValueAsString(registerRequest);
+
+        Mockito.when(authService.register(Mockito.any(RegisterRequest.class)))
+            .thenReturn(positiveMockResponse);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/register").content(jsonRegisterRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(""))
+            .andExpect(MockMvcResultMatchers.status().isCreated())
+            .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.emailId").value("user@gmail.com"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.phoneNumber").value("1234567890"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.role").value("USER"));
+    }
+
+    @Test
+    void loginTest_Success() throws  Exception
+    {
+        String jsonLoginRequest = objectMapper.writeValueAsString(loginRequest);
+
+        Mockito.when(authService.login(Mockito.any(LoginRequest.class)))
+            .thenReturn(positiveMockResponse);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/login").content(jsonLoginRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(""))
+            .andExpect(MockMvcResultMatchers.status().isOk())
+            .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.emailId").value("user@gmail.com"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.phoneNumber").value("1234567890"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.role").value("USER"));
+    }
+
+    @Test
+    void loginTest_failure() throws  Exception
+    {
+        String jsonLoginRequest = objectMapper.writeValueAsString(loginRequest);
+
+        Mockito.when(authService.login(Mockito.any(LoginRequest.class)))
+            .thenReturn(negativeMockResponse);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/login").content(jsonLoginRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+            .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Invalid Credentials"));
+    }
+}
+

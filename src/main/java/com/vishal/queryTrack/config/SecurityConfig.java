@@ -2,6 +2,7 @@ package com.vishal.queryTrack.config;
 
 import java.util.List;
 
+import com.vishal.queryTrack.services.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,17 +27,22 @@ import com.vishal.queryTrack.security.MyUserDetailsService;
 @Configuration
 public class SecurityConfig {
 
-    private final JwtFilter jwtFilter;
+    private JwtFilter jwtFilter;
     private final MyUserDetailsService userDetailsService;
 
-    public SecurityConfig( JwtFilter jwtFilter, MyUserDetailsService userDetailsService) {
-        this.jwtFilter = jwtFilter;
+    public SecurityConfig( MyUserDetailsService userDetailsService) {
+//        this.jwtFilter = jwtFilter;
         this.userDetailsService = userDetailsService;
     }
     
     @Bean
+    public JwtFilter jwtFilter(JwtService jwtService, MyUserDetailsService userDetailsService) {
+        return new JwtFilter(jwtService, userDetailsService);
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
+        var security =  http
                 .csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/api/public/**").permitAll()
@@ -45,9 +51,12 @@ public class SecurityConfig {
                 // .formLogin(customizer -> customizer.disable())
                 .cors(Customizer.withDefaults())
                 // .httpBasic(customizer -> customizer.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+            if (jwtFilter != null) {
+                security.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            }
+            return security.build();
     }
 
     @Bean
@@ -55,6 +64,7 @@ public class SecurityConfig {
     {
         return new BCryptPasswordEncoder();
     }
+
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception
