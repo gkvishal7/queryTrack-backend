@@ -8,7 +8,11 @@ import io.github.cdimascio.dotenv.Dotenv;
 public class QueryTrackBackendApplication {
 	
 	static{
-		Dotenv dotenv = Dotenv.load();
+		Dotenv dotenv = Dotenv.configure()
+							.filename(".env.local")
+							.ignoreIfMissing()
+							.load();
+
 		dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
 	}
 	public static void main(String[] args) {
