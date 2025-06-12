@@ -1,0 +1,25 @@
+package com.vishal.queryTrack.exceptions;
+
+public class AuthException extends RuntimeException {
+    public AuthException(String message) {
+        super(message);
+    }
+
+    public static class InvalidRefreshTokenException extends AuthException {
+        public InvalidRefreshTokenException(String message) {
+            super(message);
+        }
+    }
+
+    public static class UserAlreadyExistsException extends AuthException {
+        public UserAlreadyExistsException(String message) {
+            super(message);
+        }
+    }
+
+    public static class InvalidCredentialsException extends AuthException {
+        public InvalidCredentialsException() {
+            super("Invalid credentials");
+        }
+    }
+} 

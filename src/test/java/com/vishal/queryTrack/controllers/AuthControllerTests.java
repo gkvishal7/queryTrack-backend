@@ -7,6 +7,7 @@ import com.vishal.queryTrack.dto.LoginRequest;
 import com.vishal.queryTrack.dto.RegisterRequest;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.services.AuthService;
+import com.vishal.queryTrack.services.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -16,8 +17,10 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -25,6 +28,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 @WebMvcTest(AuthController.class)
 @Import(AuthControllerTests.NoSecurityConfig.class)
+@ActiveProfiles("test")
 public class AuthControllerTests {
 
     @Autowired
@@ -32,6 +36,9 @@ public class AuthControllerTests {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private JwtService jwtService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -109,7 +116,7 @@ public class AuthControllerTests {
         String jsonLoginRequest = objectMapper.writeValueAsString(loginRequest);
 
         Mockito.when(authService.login(Mockito.any(LoginRequest.class)))
-            .thenReturn(negativeMockResponse);
+            .thenThrow( new BadCredentialsException("Invalid Credentials"));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/public/login").content(jsonLoginRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isUnauthorized())

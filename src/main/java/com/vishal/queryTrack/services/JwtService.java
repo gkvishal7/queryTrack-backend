@@ -54,9 +54,9 @@ public class JwtService {
         return generateToken(emailId, userId, ACCESS_TOKEN_EXPIRATION);
     }
 
-    public String generateRefreshToken(String username, Long userId) 
+    public String generateRefreshToken(String emailId, Long userId)
     {
-        return generateToken(username, userId, REFRESH_TOKEN_EXPIRATION);
+        return generateToken(emailId, userId, REFRESH_TOKEN_EXPIRATION);
     }
 
     public Claims extractClaims(String token)

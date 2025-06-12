@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import com.vishal.queryTrack.dto.LoginRequest;
 import com.vishal.queryTrack.dto.RegisterRequest;
+import com.vishal.queryTrack.exceptions.AuthException;
 import com.vishal.queryTrack.services.AuthService;
-
 
 @RestController
 @RequestMapping("/api/public")
@@ -28,40 +28,26 @@ public class AuthController {
     public ResponseEntity<GenericResponse<?>> register(@RequestBody RegisterRequest request)
     {
         GenericResponse<?> response = authService.register(request);
-
-        if (response.getMessage() != null && response.getData() == null ) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<GenericResponse<?>> login( @RequestBody LoginRequest request)
+    public ResponseEntity<GenericResponse<?>> login(@RequestBody LoginRequest request)
     {
         GenericResponse<?> response = authService.login(request);
-
-        if (response.getMessage() != null && response.getData() == null ) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-        }
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/logout")
     public ResponseEntity<GenericResponse<?>> logout(@RequestBody RefreshToken refreshToken)
     {
-        
         if(refreshToken.getToken() == null || refreshToken.getToken().isEmpty())
         {
-            GenericResponse<?> response = GenericResponse.builder().message("Refresh Token is required").build();
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            throw new AuthException.InvalidRefreshTokenException("Refresh token is required");
         }
 
-        GenericResponse<?> response =  authService.logout(refreshToken);
-
-        if (response.getMessage() != null && response.getData() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);   
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        GenericResponse<?> response = authService.logout(refreshToken);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/refresh")
@@ -70,7 +56,7 @@ public class AuthController {
         GenericResponse<?> response = authService.refresh(refreshToken);
 
         if (response.getMessage() != null && response.getData() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+            throw new AuthException.InvalidRefreshTokenException("Invalid refresh token");
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -78,11 +64,8 @@ public class AuthController {
     @DeleteMapping("/deleteUser")
     public ResponseEntity<String> deleteUser(@RequestBody Map<String, Long> userId)
     {
-        System.out.println(userId);
         Long id = userId.get("userId");
         String response = authService.deleteUser(id);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-    
-
 }

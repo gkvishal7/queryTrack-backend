@@ -27,11 +27,9 @@ import com.vishal.queryTrack.security.MyUserDetailsService;
 @Configuration
 public class SecurityConfig {
 
-    private JwtFilter jwtFilter;
     private final MyUserDetailsService userDetailsService;
 
     public SecurityConfig( MyUserDetailsService userDetailsService) {
-//        this.jwtFilter = jwtFilter;
         this.userDetailsService = userDetailsService;
     }
     
@@ -41,7 +39,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
         var security =  http
                 .csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(request -> request
@@ -53,9 +51,7 @@ public class SecurityConfig {
                 // .httpBasic(customizer -> customizer.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
-            if (jwtFilter != null) {
                 security.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-            }
             return security.build();
     }
 

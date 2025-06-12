@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.vishal.queryTrack.dto.GenericResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -30,17 +31,22 @@ public class QueryService {
         this.userRepo = userRepo;
     }
     
-    public List<QueryResponse> getQueries() 
+    public GenericResponse<Object> getQueries()
     {
+        List<QueryResponse> queries;
         String role = SecurityContextHolder.getContext().getAuthentication().getAuthorities().toArray()[0].toString();
         if(role.equals(UserRole.USER.toString()))
-            return fetchQueriesForUser();
+             queries =  fetchQueriesForUser();
         else
-            return fetchQueriesForAdmin();
+            queries = fetchQueriesForAdmin();
+
+        return GenericResponse.builder()
+            .data(queries)
+            .build();
     
     }
         
-    public String addQuery(QueryRequest request) 
+    public GenericResponse<Object> addQuery(QueryRequest request)
     {
         String userEmailId = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepo.findByEmailId(userEmailId)
@@ -53,11 +59,20 @@ public class QueryService {
         query.setUser(user);
         queryRepo.save(query);
 
-        return "Query added successfully";
+        QueryResponse queryResponse = new QueryResponse();
+        queryResponse.setQueryTitle(query.getTitle());
+        queryResponse.setQueryDescription(query.getDescription());
+        queryResponse.setQueryStatus(query.getStatus());
+        queryResponse.setQueryDateTime(query.getQueryIssueDate());
+
+        return GenericResponse.builder()
+            .data(queryResponse)
+            .message("Query Created Successfully")
+            .build();
     }
 
-    public String updateQuery(QueryRequest request, Long queryId) 
-{
+    public GenericResponse<Object> updateQuery(QueryRequest request, Long queryId)
+    {
         Query query = queryRepo.findById(queryId)
             .orElseThrow(() -> new IllegalArgumentException("Query not found"));
 
@@ -78,15 +93,47 @@ public class QueryService {
         }
 
         queryRepo.save(query);
-        return "Query updated successfully";
+
+        QueryResponse queryResponse = new QueryResponse();
+        queryResponse.setQueryTitle(query.getTitle());
+        queryResponse.setQueryDescription(query.getDescription());
+        queryResponse.setQueryStatus(query.getStatus());
+        queryResponse.setQueryDateTime(query.getQueryIssueDate());
+
+        return GenericResponse.builder()
+            .data(queryResponse)
+            .message("Query Updated Successfully")
+            .build();
+    }
+
+    public GenericResponse<Object> deleteQuery(Long queryId)
+    {
+        Query query = queryRepo.findById(queryId)
+            .orElseThrow(() -> new IllegalArgumentException("Query not found"));
+
+        String emailId = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        User user = userRepo.findByEmailId(emailId).orElseThrow(() -> new UsernameNotFoundException("User Not Found"));
+
+        if(!query.getUser().getId().equals(user.getId()) && user.getRole() != UserRole.ADMIN)
+        {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to update this query");
+        }
+
+        queryRepo.deleteById(queryId);
+
+        return GenericResponse.builder()
+            .message("Query Deleted Successfully")
+            .build();
     }
 
     private List<QueryResponse> fetchQueriesForUser()
     {
         String emailId = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepo.findByEmailId(emailId)
-                            .orElseThrow(() -> new UsernameNotFoundException("User not found")); 
+                            .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         List<Query> queries =  queryRepo.findByUser(user);
+
         return queries.stream()
                         .map(query -> new QueryResponse(
                             query.getId(),

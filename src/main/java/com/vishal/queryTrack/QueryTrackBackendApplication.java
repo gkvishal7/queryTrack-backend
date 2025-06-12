@@ -8,8 +8,15 @@ import io.github.cdimascio.dotenv.Dotenv;
 public class QueryTrackBackendApplication {
 	
 	static{
+
+		String activeEnv = System.getenv("APP_ENV");
+		if (activeEnv == null) {
+			activeEnv = "local"; 
+		}
+
+		String envFile = ".env." + activeEnv;
 		Dotenv dotenv = Dotenv.configure()
-							.filename(".env.local")
+							.filename(envFile)
 							.ignoreIfMissing()
 							.load();
 
