@@ -1,6 +1,7 @@
 package com.vishal.queryTrack.services;
 
 import java.util.Date;
+import java.util.UUID;
 import java.util.function.Function;
 
 import javax.crypto.SecretKey;
@@ -35,7 +36,7 @@ public class JwtService {
         this.secretKey = Keys.hmacShaKeyFor(SECRET.getBytes());
     }
 
-    private String generateToken(String emailId, Long userId, long expirationTime)
+    private String generateToken(String emailId, UUID userId, long expirationTime)
     {
         return Jwts.builder()
                 .claims()
@@ -49,12 +50,12 @@ public class JwtService {
                 .compact();
     }
     
-    public String generateAccessToken(String emailId, Long userId)
+    public String generateAccessToken(String emailId, UUID userId)
     {
         return generateToken(emailId, userId, ACCESS_TOKEN_EXPIRATION);
     }
 
-    public String generateRefreshToken(String emailId, Long userId)
+    public String generateRefreshToken(String emailId, UUID userId)
     {
         return generateToken(emailId, userId, REFRESH_TOKEN_EXPIRATION);
     }

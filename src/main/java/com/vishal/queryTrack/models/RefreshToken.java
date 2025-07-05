@@ -1,6 +1,7 @@
 package com.vishal.queryTrack.models;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,9 +26,9 @@ import lombok.Setter;
 public class RefreshToken 
 {
     
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Id
-    private Long id;
+    private UUID id;
 
     @Column(name = "token", nullable = false, unique = true, length = 512)
     private String token;

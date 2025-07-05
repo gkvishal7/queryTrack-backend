@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: queryTrack-backend
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    generate-ddl: true
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        default_schema: queryTrack
+        format_sql: true
+    show-sql: true
+  sql:
+    init:
+      mode: always
+
+jwt:
+  secret: ${SECRET_KEY}
+  issuer: ${ISSUER}
+
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG 
