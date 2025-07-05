@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.vishal.queryTrack.models.enums.Category;
+import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
 
 import lombok.AllArgsConstructor;
@@ -19,10 +21,12 @@ import lombok.Setter;
 public class QueryResponse {
     
     private UUID queryId;
-    private String queryTitle;
-    private String queryDescription;
-    private QueryStatus queryStatus;
-    private LocalDateTime queryDateTime;
+    private String title;
+    private String description;
+    private QueryStatus status;
+    private Category category;
+    private Priority priority;
+    private LocalDateTime dateTime;
     private String emailId;
 
 }

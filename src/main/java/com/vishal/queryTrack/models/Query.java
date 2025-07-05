@@ -4,6 +4,8 @@ package com.vishal.queryTrack.models;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.vishal.queryTrack.models.enums.Category;
+import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,6 +44,12 @@ public class Query {
 
     @Enumerated(EnumType.STRING)
     private QueryStatus status;
+
+    @Enumerated(EnumType.STRING)
+    private Category category;
+
+    @Enumerated(EnumType.STRING)
+    private Priority priority;
 
     @ManyToOne()
     @JoinColumn(name = "user_id", nullable= false)

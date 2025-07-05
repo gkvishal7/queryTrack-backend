@@ -3,6 +3,7 @@ package com.vishal.queryTrack.models;
 import java.util.List;
 import java.util.UUID;
 
+import com.vishal.queryTrack.models.enums.Department;
 import com.vishal.queryTrack.models.enums.UserRole;
 
 import jakarta.persistence.CascadeType;
@@ -39,6 +40,10 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Department department;
 
     @Column(nullable = false, unique = true)
     private String phoneNumber;

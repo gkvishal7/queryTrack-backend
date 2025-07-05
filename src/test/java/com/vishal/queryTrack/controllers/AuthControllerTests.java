@@ -5,6 +5,7 @@ import com.vishal.queryTrack.dto.AuthResponse;
 import com.vishal.queryTrack.dto.GenericResponse;
 import com.vishal.queryTrack.dto.LoginRequest;
 import com.vishal.queryTrack.dto.RegisterRequest;
+import com.vishal.queryTrack.models.enums.Department;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.services.AuthService;
 import com.vishal.queryTrack.services.JwtService;
@@ -73,7 +74,7 @@ public class AuthControllerTests {
     @BeforeEach
     void setup() {
         loginRequest = new LoginRequest("user@gmail.com", "password@user");
-        registerRequest = new RegisterRequest("user", "user@gmail.com", "1234567890", "password@user");
+        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING, "1234567890", "password@user");
     }
 
     @Test

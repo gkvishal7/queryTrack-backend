@@ -13,10 +13,16 @@ import lombok.Setter;
 public class QueryRequest 
 {
     @NotBlank(message = "Query title cannot be empty")
-    private String queryTitle;
+    private String title;
 
     @NotBlank(message = "Query description cannot be empty")
-    private String queryDescription;
+    private String description;
 
-    private String queryStatus;
+    private String status;
+
+    @NotBlank(message = "Query Category cannot be empty")
+    private String category;
+
+    @NotBlank(message = "Query Priority cannot be empty")
+    private String priority;
 }

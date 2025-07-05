@@ -1,5 +1,7 @@
 package com.vishal.queryTrack.dto;
 
+import com.vishal.queryTrack.models.enums.Department;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,6 +15,7 @@ public class RegisterRequest {
     
     private String username;
     private String emailId;
+    private Department department;
     private String phoneNumber;
     private String password;
 }

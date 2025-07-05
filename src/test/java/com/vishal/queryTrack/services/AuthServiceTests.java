@@ -6,6 +6,7 @@ import com.vishal.queryTrack.dto.LoginRequest;
 import com.vishal.queryTrack.dto.RegisterRequest;
 import com.vishal.queryTrack.models.RefreshToken;
 import com.vishal.queryTrack.models.User;
+import com.vishal.queryTrack.models.enums.Department;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.repo.UserRepo;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,7 +68,7 @@ public class AuthServiceTests
     void setup()
     {
         loginRequest = new LoginRequest("user@gmail.com", "password@user");
-        registerRequest = new RegisterRequest("user", "user@gmail.com", "1234567890", "password@user");
+        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user");
     }
 
 
@@ -79,8 +80,8 @@ public class AuthServiceTests
         Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(authentication);
         Mockito.when(authentication.getPrincipal()).thenReturn(userDetails);
         Mockito.when(userRepo.findByEmailId("user@gmail.com")).thenReturn(Optional.of(user));
-        Mockito.when(jwtService.generateAccessToken("user@gmail.com", UUID.randomUUID())).thenReturn("access-token");
-        Mockito.when(jwtService.generateRefreshToken("user@gmail.com", UUID.randomUUID())).thenReturn("refresh-token");
+        Mockito.when(jwtService.generateAccessToken(user.getEmailId(), user.getId())).thenReturn("access-token");
+        Mockito.when(jwtService.generateRefreshToken(user.getEmailId(), user.getId())).thenReturn("refresh-token");
 
         RefreshToken savedRefreshToken = new RefreshToken();
         savedRefreshToken.setToken("refresh-token");
@@ -100,7 +101,6 @@ public class AuthServiceTests
     @Test
     void register_success()
     {
-
         Mockito.when(passwordEncoder.encode(registerRequest.getPassword())).thenReturn("encodedPassword");
 
         Mockito.when(userRepo.save(Mockito.any(User.class))).thenAnswer(invocation -> {
@@ -109,9 +109,9 @@ public class AuthServiceTests
             return u;
         });
 
-        Mockito.when(jwtService.generateAccessToken(registerRequest.getEmailId(), UUID.randomUUID())).thenReturn("access-token");
-        Mockito.when(jwtService.generateRefreshToken(registerRequest.getEmailId(), UUID.randomUUID())).thenReturn("refresh-token");
-//        Mockito.when(userRepo.save(Mockito.any(User.class))).thenReturn();
+        Mockito.when(jwtService.generateAccessToken(Mockito.eq(registerRequest.getEmailId()), Mockito.any(UUID.class))).thenReturn("access-token");
+        Mockito.when(jwtService.generateRefreshToken(Mockito.eq(registerRequest.getEmailId()), Mockito.any(UUID.class))).thenReturn("refresh-token");
+
         RefreshToken savedRefreshToken = new RefreshToken();
         savedRefreshToken.setToken("refresh-token");
 
