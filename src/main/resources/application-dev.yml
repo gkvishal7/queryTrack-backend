@@ -20,6 +20,12 @@ spring:
     init:
       mode: always
 
+	flyway:
+    enabled: true
+    schemas: queryTrack
+    default-schema: queryTrack
+    locations: classpath:db/migration
+
 jwt:
   secret: ${SECRET_KEY}
   issuer: ${ISSUER}

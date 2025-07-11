@@ -16,6 +16,11 @@ spring:
         default_schema: queryTrack
         format_sql: true
     show-sql: false
+  flyway:
+    enabled: true
+    schemas: queryTrack
+    default-schema: queryTrack
+    locations: classpath:db/migration
 
 jwt:
   secret: ${SECRET_KEY}
