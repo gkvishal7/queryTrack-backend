@@ -5,4 +5,5 @@ public enum Category {
     PLUMBING,
     IT_SUPPORT,
     FINANCE,
+    ADMIN
 }
