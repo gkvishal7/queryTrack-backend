@@ -6,8 +6,15 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  
+  flyway:
+    enabled: true
+    # default-schema: queryTrack
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+
   jpa:
-    generate-ddl: true
     hibernate:
       ddl-auto: none
     database-platform: org.hibernate.dialect.PostgreSQLDialect
@@ -16,15 +23,8 @@ spring:
         default_schema: queryTrack
         format_sql: true
     show-sql: true
-  sql:
-    init:
-      mode: always
 
-	flyway:
-    enabled: true
-    schemas: queryTrack
-    default-schema: queryTrack
-    locations: classpath:db/migration
+  
 
 jwt:
   secret: ${SECRET_KEY}
@@ -35,3 +35,4 @@ logging:
     org:
       hibernate:
         SQL: DEBUG
+      flywaydb: DEBUG

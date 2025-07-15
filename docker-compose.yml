@@ -10,8 +10,15 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
       - pgdata:/var/lib/postgresql/data
+      
+    healthcheck: # <--- ADD THIS
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d queryTrack"] # Adjust user/db if different
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s # Give some time for DB to fully start before first health check
+
 
   app:
     build: .
@@ -27,6 +34,7 @@ services:
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       SECRET_KEY: ${SECRET_KEY}
+      ISSUER: ${ISSUER}
 
 volumes:
   pgdata:
