@@ -16,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,11 +27,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.vishal.queryTrack.exceptions.AuthException;
+
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class AuthServiceTests
 {
+    @Mock
+    private AuthService authService;
+
     @InjectMocks
-    private  AuthService authService;
+    private com.vishal.queryTrack.services.impl.AuthServiceImpl authenticationServiceImpl;
 
     @Mock
     private UserRepo userRepo;
@@ -46,14 +54,8 @@ public class AuthServiceTests
     @Mock
     private RefreshTokenService refreshTokenService;
 
-
-    User user = User.builder()
-        .id(UUID.randomUUID())
-        .username("user")
-        .emailId("user@gmail.com")
-        .phoneNumber("1234567890")
-        .role(UserRole.USER)
-        .build();
+    @Mock
+    private User user;
 
     UserDetails userDetails = org.springframework.security.core.userdetails.User
         .withUsername("user@gmail.com")
@@ -68,7 +70,13 @@ public class AuthServiceTests
     void setup()
     {
         loginRequest = new LoginRequest("user@gmail.com", "password@user");
-        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user");
+        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user", UserRole.USER);
+
+        Mockito.when(user.getId()).thenReturn(UUID.randomUUID());
+        Mockito.when(user.getUsername()).thenReturn("user");
+        Mockito.when(user.getEmailId()).thenReturn("user@gmail.com");
+        Mockito.when(user.getPhoneNumber()).thenReturn("1234567890");
+        Mockito.when(user.getRole()).thenReturn(UserRole.USER);
     }
 
 
@@ -88,7 +96,7 @@ public class AuthServiceTests
 
         Mockito.when(refreshTokenService.createRefreshToken(user, "refresh-token")).thenReturn(savedRefreshToken);
 
-        GenericResponse<?> response = authService.login(loginRequest);
+        GenericResponse<?> response = authenticationServiceImpl.login(loginRequest);
 
         assertNotNull(response.getData());
         AuthResponse authResponse = (AuthResponse) response.getData();
@@ -105,7 +113,7 @@ public class AuthServiceTests
 
         Mockito.when(userRepo.save(Mockito.any(User.class))).thenAnswer(invocation -> {
             User u = invocation.getArgument(0);
-            u.setId(UUID.randomUUID()); // simulate DB generated ID
+            u.setId(UUID.randomUUID());
             return u;
         });
 
@@ -117,7 +125,7 @@ public class AuthServiceTests
 
         Mockito.when(refreshTokenService.createRefreshToken(Mockito.any(User.class), Mockito.eq("refresh-token"))).thenReturn(savedRefreshToken);
 
-        GenericResponse<?> response = authService.register(registerRequest);
+        GenericResponse<?> response = authenticationServiceImpl.register(registerRequest);
 
         // Assert
         assertNotNull(response.getData());
@@ -130,4 +138,99 @@ public class AuthServiceTests
         assertEquals(UserRole.USER, authResponse.getRole());
     }
 
+    @Test
+    void register_userAlreadyExists() {
+        Mockito.when(userRepo.findByEmailId(Mockito.anyString())).thenReturn(Optional.of(user));
+
+        AuthException.UserAlreadyExistsException thrown = assertThrows(AuthException.UserAlreadyExistsException.class, () -> {
+            authenticationServiceImpl.register(registerRequest);
+        });
+
+        assertEquals("User with this email already exists", thrown.getMessage());
+    }
+
+    @Test
+    void login_userNotFoundAfterAuthentication() {
+        Authentication authentication = Mockito.mock(Authentication.class);
+        Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(authentication);
+        Mockito.when(authentication.getPrincipal()).thenReturn(userDetails);
+        Mockito.when(userRepo.findByEmailId(Mockito.anyString())).thenReturn(Optional.empty());
+
+        RuntimeException thrown = assertThrows(RuntimeException.class, () -> {
+            authenticationServiceImpl.login(loginRequest);
+        });
+
+        assertEquals("User not found after authentication", thrown.getMessage());
+    }
+
+    @Test
+    void logout_success() {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("validRefreshToken");
+
+        Mockito.doNothing().when(refreshTokenService).deleteRefreshToken(Mockito.anyString());
+
+        GenericResponse<?> response = authenticationServiceImpl.logout(refreshToken);
+
+        assertEquals("Logout successful", response.getMessage());
+        Mockito.verify(refreshTokenService, Mockito.times(1)).deleteRefreshToken(Mockito.anyString());
+    }
+
+    @Test
+    void refresh_invalidToken() {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("invalidRefreshToken");
+
+        Mockito.when(refreshTokenService.fetchRefreshToken(Mockito.anyString()))
+            .thenThrow(new AuthException.InvalidRefreshTokenException("Refresh token not found"));
+
+        AuthException.InvalidRefreshTokenException thrown = assertThrows(AuthException.InvalidRefreshTokenException.class, () -> {
+            authenticationServiceImpl.refresh(refreshToken);
+        });
+
+        assertEquals("Refresh token not found", thrown.getMessage());
+    }
+
+    @Test
+    void refresh_expiredToken() {
+        RefreshToken expiredRefreshToken = new RefreshToken();
+        expiredRefreshToken.setToken("expiredRefreshToken");
+        expiredRefreshToken.setExpiryDate(java.time.Instant.now().minusSeconds(100)); // Set to a past date
+        expiredRefreshToken.setUser(user);
+
+        Mockito.when(refreshTokenService.fetchRefreshToken(Mockito.anyString()))
+            .thenReturn(expiredRefreshToken);
+        Mockito.when(refreshTokenService.isValidRefreshToken(Mockito.anyString()))
+            .thenReturn(false);
+
+        AuthException.InvalidRefreshTokenException thrown = assertThrows(AuthException.InvalidRefreshTokenException.class, () -> {
+            authenticationServiceImpl.refresh(expiredRefreshToken);
+        });
+
+        assertEquals("Invalid refresh token", thrown.getMessage());
+    }
+
+    @Test
+    void deleteUser_success() {
+        Mockito.when(userRepo.findById(Mockito.anyLong())).thenReturn(Optional.of(user));
+        Mockito.doNothing().when(userRepo).delete(Mockito.any(User.class));
+
+        String result = authenticationServiceImpl.deleteUser(1L);
+
+        assertEquals("User deleted successfully", result);
+        Mockito.verify(userRepo, Mockito.times(1)).delete(Mockito.any(User.class));
+    }
+
+    @Test
+    void deleteUser_userNotFound() {
+        Mockito.when(userRepo.findById(Mockito.anyLong())).thenReturn(Optional.empty());
+
+        AuthException.UserNotFoundException thrown = assertThrows(AuthException.UserNotFoundException.class, () -> {
+            authenticationServiceImpl.deleteUser(1L);
+        });
+
+        assertEquals("User not found", thrown.getMessage());
+    }
+
+    
 }

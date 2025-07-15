@@ -9,6 +9,11 @@ import com.vishal.queryTrack.models.enums.Department;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.services.AuthService;
 import com.vishal.queryTrack.services.JwtService;
+import com.vishal.queryTrack.exceptions.AuthException;
+import com.vishal.queryTrack.models.RefreshToken;
+import java.util.Map;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -74,7 +79,7 @@ public class AuthControllerTests {
     @BeforeEach
     void setup() {
         loginRequest = new LoginRequest("user@gmail.com", "password@user");
-        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING, "1234567890", "password@user");
+        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user", UserRole.USER);
     }
 
     @Test
@@ -124,5 +129,88 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Invalid Credentials"));
     }
-}
 
+    @Test
+    void registerTest_userAlreadyExists() throws Exception {
+        String jsonRegisterRequest = objectMapper.writeValueAsString(registerRequest);
+
+        Mockito.when(authService.register(Mockito.any(RegisterRequest.class)))
+            .thenThrow(new AuthException.UserAlreadyExistsException("User with this email already exists"));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/register").content(jsonRegisterRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isConflict())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("User with this email already exists"));
+    }
+
+    @Test
+    void logoutTest_success() throws Exception {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("validRefreshToken");
+
+        Mockito.doReturn(new GenericResponse<Object>("Logout successful", null)).when(authService).logout(Mockito.any(RefreshToken.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isOk())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Logout successful"));
+    }
+
+    @Test
+    void logoutTest_emptyToken() throws Exception {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("");
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Refresh token is required"));
+    }
+
+    @Test
+    void refreshTest_success() throws Exception {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("validRefreshToken");
+
+        Mockito.when(authService.refresh(Mockito.any(RefreshToken.class)))
+            .thenReturn(positiveMockResponse);
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/public/refresh").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isCreated())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.accessToken").value("accessToken"));
+    }
+
+    @Test
+    void refreshTest_invalidToken() throws Exception {
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("invalidRefreshToken");
+
+        Mockito.when(authService.refresh(Mockito.any(RefreshToken.class)))
+            .thenThrow(new AuthException.InvalidRefreshTokenException("Invalid refresh token"));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/public/refresh").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Invalid refresh token"));
+    }
+
+    @Test
+    void deleteUserTest_success() throws Exception {
+        Map<String, Long> userIdMap = Map.of("userId", 1L);
+
+        Mockito.when(authService.deleteUser(Mockito.anyLong()))
+            .thenReturn("User deleted successfully");
+            
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/public/deleteUser").content(objectMapper.writeValueAsString(userIdMap)).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isOk())
+            .andExpect(MockMvcResultMatchers.content().string("User deleted successfully"));
+    }
+
+    @Test
+    void deleteUserTest_unauthorized() throws Exception {
+        Map<String, Long> userIdMap = Map.of("userId", 2L);
+
+        Mockito.when(authService.deleteUser(Mockito.anyLong()))
+            .thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to delete this user"));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/public/deleteUser").content(objectMapper.writeValueAsString(userIdMap)).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(MockMvcResultMatchers.status().isForbidden())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("You are not authorized to delete this user"));
+    }
+}

@@ -22,4 +22,10 @@ public class AuthException extends RuntimeException {
             super("Invalid credentials");
         }
     }
+
+    public static class UserNotFoundException extends AuthException {
+        public UserNotFoundException(String message) {
+            super(message);
+        }
+    }
 } 
