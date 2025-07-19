@@ -18,8 +18,8 @@ public class AuthException extends RuntimeException {
     }
 
     public static class InvalidCredentialsException extends AuthException {
-        public InvalidCredentialsException() {
-            super("Invalid credentials");
+        public InvalidCredentialsException(String message) {
+            super("Invalid credentials : " + message);
         }
     }
 

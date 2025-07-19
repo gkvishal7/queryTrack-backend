@@ -1,10 +1,9 @@
 package com.vishal.queryTrack.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vishal.queryTrack.dto.AuthResponse;
-import com.vishal.queryTrack.dto.GenericResponse;
-import com.vishal.queryTrack.dto.LoginRequest;
-import com.vishal.queryTrack.dto.RegisterRequest;
+import com.vishal.queryTrack.dto.request.LoginRequest;
+import com.vishal.queryTrack.dto.request.RegisterRequest;
+import com.vishal.queryTrack.dto.response.AuthResponse;
 import com.vishal.queryTrack.models.enums.Department;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.services.AuthService;
@@ -12,6 +11,8 @@ import com.vishal.queryTrack.services.JwtService;
 import com.vishal.queryTrack.exceptions.AuthException;
 import com.vishal.queryTrack.models.RefreshToken;
 import java.util.Map;
+import java.util.UUID;
+
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,17 +53,14 @@ public class AuthControllerTests {
     private RegisterRequest registerRequest;
     private LoginRequest loginRequest;
 
-    private final AuthResponse authResponse = new AuthResponse(
-        "accessToken", "refreshToken", "user@gmail.com", "user", "1234567890", UserRole.USER
-    );
-
-    private GenericResponse positiveMockResponse = GenericResponse.builder()
-        .data(authResponse)
-        .message("")
-        .build();
-
-    private GenericResponse negativeMockResponse = GenericResponse.builder()
-        .message("Invalid Credentials")
+    private final AuthResponse authResponse = AuthResponse.builder()
+        .accessToken("accessToken")
+        .refreshToken("refreshToken")
+        .emailId("user@gmail.com")
+        .username("user")
+        .department(Department.SALES)
+        .phoneNumber("1234567890")
+        .role(UserRole.USER)
         .build();
 
     @TestConfiguration
@@ -88,10 +86,10 @@ public class AuthControllerTests {
         String jsonRegisterRequest = objectMapper.writeValueAsString(registerRequest);
 
         Mockito.when(authService.register(Mockito.any(RegisterRequest.class)))
-            .thenReturn(positiveMockResponse);
+            .thenReturn(authResponse);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/public/register").content(jsonRegisterRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(""))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("User registered successfully"))
             .andExpect(MockMvcResultMatchers.status().isCreated())
             .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.jsonPath("$.data.emailId").value("user@gmail.com"))
@@ -105,10 +103,10 @@ public class AuthControllerTests {
         String jsonLoginRequest = objectMapper.writeValueAsString(loginRequest);
 
         Mockito.when(authService.login(Mockito.any(LoginRequest.class)))
-            .thenReturn(positiveMockResponse);
+            .thenReturn(authResponse);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/public/login").content(jsonLoginRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value(""))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Login successful"))
             .andExpect(MockMvcResultMatchers.status().isOk())
             .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.jsonPath("$.data.emailId").value("user@gmail.com"))
@@ -147,7 +145,8 @@ public class AuthControllerTests {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setToken("validRefreshToken");
 
-        Mockito.doReturn(new GenericResponse<Object>("Logout successful", null)).when(authService).logout(Mockito.any(RefreshToken.class));
+        Mockito.when(authService.logout(Mockito.any(RefreshToken.class)))
+            .thenReturn("Logout successful");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isOk())
@@ -158,6 +157,9 @@ public class AuthControllerTests {
     void logoutTest_emptyToken() throws Exception {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setToken("");
+
+        Mockito.when(authService.logout(Mockito.any(RefreshToken.class)))
+            .thenThrow(new AuthException.InvalidRefreshTokenException("Refresh token is required"));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
@@ -170,10 +172,11 @@ public class AuthControllerTests {
         refreshToken.setToken("validRefreshToken");
 
         Mockito.when(authService.refresh(Mockito.any(RefreshToken.class)))
-            .thenReturn(positiveMockResponse);
+            .thenReturn(authResponse);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/public/refresh").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/refresh").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isCreated())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Token refreshed successfully"))
             .andExpect(MockMvcResultMatchers.jsonPath("$.data.accessToken").value("accessToken"));
     }
 
@@ -185,28 +188,28 @@ public class AuthControllerTests {
         Mockito.when(authService.refresh(Mockito.any(RefreshToken.class)))
             .thenThrow(new AuthException.InvalidRefreshTokenException("Invalid refresh token"));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/public/refresh").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/public/refresh").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Invalid refresh token"));
     }
 
     @Test
     void deleteUserTest_success() throws Exception {
-        Map<String, Long> userIdMap = Map.of("userId", 1L);
+        Map<String, UUID> userIdMap = Map.of("userId", UUID.randomUUID());
 
-        Mockito.when(authService.deleteUser(Mockito.anyLong()))
+        Mockito.when(authService.deleteUser(Mockito.any(UUID.class)))
             .thenReturn("User deleted successfully");
             
         mockMvc.perform(MockMvcRequestBuilders.delete("/api/public/deleteUser").content(objectMapper.writeValueAsString(userIdMap)).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isOk())
-            .andExpect(MockMvcResultMatchers.content().string("User deleted successfully"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("User deleted successfully"));
     }
 
     @Test
     void deleteUserTest_unauthorized() throws Exception {
-        Map<String, Long> userIdMap = Map.of("userId", 2L);
+        Map<String, UUID> userIdMap = Map.of("userId", UUID.randomUUID());
 
-        Mockito.when(authService.deleteUser(Mockito.anyLong()))
+        Mockito.when(authService.deleteUser(Mockito.any(UUID.class)))
             .thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to delete this user"));
 
         mockMvc.perform(MockMvcRequestBuilders.delete("/api/public/deleteUser").content(objectMapper.writeValueAsString(userIdMap)).contentType(MediaType.APPLICATION_JSON_VALUE))

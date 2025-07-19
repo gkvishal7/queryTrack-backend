@@ -1,23 +1,24 @@
-package com.vishal.queryTrack.dto;
+package com.vishal.queryTrack.dto.request;
 
 import com.vishal.queryTrack.models.enums.Department;
-import com.vishal.queryTrack.models.enums.UserRole;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
+
+@Data
+@Builder
 @AllArgsConstructor
-public class RegisterRequest {
-    
+@NoArgsConstructor
+@Setter
+@Getter
+public class UserDetailsRequest {
     private String username;
     private String emailId;
-    private Department department;
     private String phoneNumber;
-    private String password;
-    private UserRole role;
+    private Department department;
 }

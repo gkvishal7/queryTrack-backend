@@ -1,14 +1,16 @@
 package com.vishal.queryTrack.services;
 
-import com.vishal.queryTrack.dto.GenericResponse;
-import com.vishal.queryTrack.dto.LoginRequest;
-import com.vishal.queryTrack.dto.RegisterRequest;
+import java.util.UUID;
+
+import com.vishal.queryTrack.dto.request.LoginRequest;
+import com.vishal.queryTrack.dto.request.RegisterRequest;
+import com.vishal.queryTrack.dto.response.AuthResponse;
 import com.vishal.queryTrack.models.RefreshToken;
 
 public interface AuthService {
-    GenericResponse<?> register(RegisterRequest request);
-    GenericResponse<?> login(LoginRequest request);
-    GenericResponse<?> logout(RefreshToken refreshToken);
-    GenericResponse<?> refresh(RefreshToken refreshToken);
-    String deleteUser(Long id);
+    AuthResponse register(RegisterRequest request);
+    AuthResponse login(LoginRequest request);
+    String logout(RefreshToken refreshToken);
+    AuthResponse refresh(RefreshToken refreshToken);
+    String deleteUser(UUID id);
 }

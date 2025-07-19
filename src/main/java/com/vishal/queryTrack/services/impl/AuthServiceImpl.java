@@ -1,10 +1,10 @@
 package com.vishal.queryTrack.services.impl;
 
-import com.vishal.queryTrack.dto.AuthResponse;
-import com.vishal.queryTrack.dto.GenericResponse;
-import com.vishal.queryTrack.dto.LoginRequest;
-import com.vishal.queryTrack.dto.RegisterRequest;
+import com.vishal.queryTrack.dto.request.LoginRequest;
+import com.vishal.queryTrack.dto.request.RegisterRequest;
+import com.vishal.queryTrack.dto.response.AuthResponse;
 import com.vishal.queryTrack.exceptions.AuthException;
+import com.vishal.queryTrack.mapper.UserMapper;
 import com.vishal.queryTrack.models.RefreshToken;
 import com.vishal.queryTrack.models.User;
 import com.vishal.queryTrack.repo.UserRepo;
@@ -19,6 +19,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -38,22 +40,14 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public GenericResponse<?> register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request) {
         logger.info("Attempting to register user with email: {}", request.getEmailId());
         if (userRepo.findByEmailId(request.getEmailId()).isPresent()) {
             logger.warn("Registration failed: Email {} already exists", request.getEmailId());
             throw new AuthException.UserAlreadyExistsException("User with this email already exists");
         }
 
-        User user = User.builder()
-                .username(request.getUsername())
-                .emailId(request.getEmailId())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .phoneNumber(request.getPhoneNumber())
-                .department(request.getDepartment())
-                .role(request.getRole())
-                .build();
-
+        User user = UserMapper.toUser(request, passwordEncoder);
         userRepo.save(user);
         logger.info("User registered successfully with email: {}", request.getEmailId());
 
@@ -62,23 +56,11 @@ public class AuthServiceImpl implements AuthService {
 
         RefreshToken savedRefreshToken = refreshTokenService.createRefreshToken(user, refreshToken);
 
-        AuthResponse response = AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(savedRefreshToken.getToken())
-                .emailId(user.getEmailId())
-                .username(user.getUsername())
-                .phoneNumber(user.getPhoneNumber())
-                .role(user.getRole())
-                .build();
-
-        return GenericResponse.builder()
-                .data(response)
-                .message("User registered successfully")
-                .build();
+        return UserMapper.toAuthResponse(user, accessToken, savedRefreshToken.getToken());
     }
 
     @Override
-    public GenericResponse<?> login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
         logger.info("Processing login for email: {}", request.getEmailId());
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getEmailId(), request.getPassword()));
 
@@ -90,33 +72,19 @@ public class AuthServiceImpl implements AuthService {
 
         RefreshToken savedRefreshToken = refreshTokenService.createRefreshToken(user, refreshToken);
 
-        AuthResponse response = AuthResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(savedRefreshToken.getToken())
-                .emailId(user.getEmailId())
-                .username(user.getUsername())
-                .phoneNumber(user.getPhoneNumber())
-                .role(user.getRole())
-                .build();
-
-        logger.info("Login successful for user: {} with role: {}", user.getEmailId(), user.getRole());
-        return GenericResponse.builder()
-                .data(response)
-                .build();
+        return UserMapper.toAuthResponse(user, accessToken, savedRefreshToken.getToken());
     }
 
     @Override
-    public GenericResponse<?> logout(RefreshToken refreshToken) {
+    public String logout(RefreshToken refreshToken) {
         logger.info("Processing logout for refresh token: {}", refreshToken.getToken());
         refreshTokenService.deleteRefreshToken(refreshToken.getToken());
         logger.info("Logout successful for refresh token: {}", refreshToken.getToken());
-        return GenericResponse.builder()
-                .message("Logout successful")
-                .build();
+        return "Logout successful";
     }
 
     @Override
-    public GenericResponse<?> refresh(RefreshToken refreshToken) {
+    public AuthResponse refresh(RefreshToken refreshToken) {
         logger.info("Processing token refresh for refresh token: {}", refreshToken.getToken());
         RefreshToken existingRefreshToken = refreshTokenService.fetchRefreshToken(refreshToken.getToken());
 
@@ -132,23 +100,11 @@ public class AuthServiceImpl implements AuthService {
         refreshTokenService.deleteRefreshToken(existingRefreshToken.getToken());
         refreshTokenService.createRefreshToken(user, newRefreshToken);
 
-        AuthResponse response = AuthResponse.builder()
-                .accessToken(newAccessToken)
-                .refreshToken(newRefreshToken)
-                .emailId(user.getEmailId())
-                .username(user.getUsername())
-                .phoneNumber(user.getPhoneNumber())
-                .role(user.getRole())
-                .build();
-
-        logger.info("Token refresh successful for user: {}", user.getEmailId());
-        return GenericResponse.builder()
-                .data(response)
-                .build();
+        return UserMapper.toAuthResponse(user, newAccessToken, newRefreshToken);
     }
 
     @Override
-    public String deleteUser(Long id) {
+    public String deleteUser(UUID id) {
         logger.info("Processing delete user for ID: {}", id);
         User user = userRepo.findById(id).orElseThrow(() -> new AuthException.UserNotFoundException("User not found"));
         userRepo.delete(user);

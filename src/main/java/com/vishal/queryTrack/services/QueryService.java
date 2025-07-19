@@ -1,11 +1,16 @@
 package com.vishal.queryTrack.services;
 
-import com.vishal.queryTrack.dto.GenericResponse;
-import com.vishal.queryTrack.dto.QueryRequest;
+import com.vishal.queryTrack.dto.request.QueryRequest;
+import com.vishal.queryTrack.dto.response.QueryResponse;
+import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
+
+import java.util.List;
+import java.util.UUID;
 
 public interface QueryService {
-    GenericResponse<Object> getQueries();
-    GenericResponse<Object> addQuery(QueryRequest request);
-    GenericResponse<Object> updateQuery(QueryRequest request, Long queryId);
-    GenericResponse<Object> deleteQuery(Long queryId);
+    List<QuerySummaryResponse> getQueries();
+    QueryResponse getQueryById(UUID queryId);
+    QueryResponse addQuery(QueryRequest request, UUID userId);
+    QueryResponse updateQuery(QueryRequest request, UUID queryId, UUID userId);
+    void deleteQuery(UUID queryId, UUID userId);
 }

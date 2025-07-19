@@ -1,14 +1,18 @@
-package com.vishal.queryTrack.dto;
+package com.vishal.queryTrack.dto.request;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
+@Data
+@Builder
 @AllArgsConstructor
+@NoArgsConstructor
+@Setter
+@Getter
 public class LoginRequest {
     
     private String emailId;

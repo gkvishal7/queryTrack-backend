@@ -1,15 +1,19 @@
-package com.vishal.queryTrack.dto;
+package com.vishal.queryTrack.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
+@Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Setter
+@Getter
 public class QueryRequest 
 {
     @NotBlank(message = "Query title cannot be empty")
