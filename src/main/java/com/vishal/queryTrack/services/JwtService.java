@@ -6,8 +6,8 @@ import java.util.UUID;
 import io.jsonwebtoken.Claims;
 
 public interface JwtService {
-    String generateAccessToken(String emailId, UUID userId);
-    String generateRefreshToken(String emailId, UUID userId);
+    String generateAccessToken(String emailId, UUID userId, String role);
+    String generateRefreshToken(String emailId, UUID userId, String role);
     Claims extractClaims(String token);
     String extractEmailId(String token);
     Date extractExpiration(String token);

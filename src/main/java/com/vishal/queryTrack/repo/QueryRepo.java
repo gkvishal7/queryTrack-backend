@@ -10,4 +10,5 @@ import com.vishal.queryTrack.models.User;
 
 public interface QueryRepo extends JpaRepository<Query, UUID>  {
     List<Query> findByUser(User user);
+    long countByUser(User user);
 }

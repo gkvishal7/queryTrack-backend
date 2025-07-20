@@ -4,12 +4,13 @@ import com.vishal.queryTrack.dto.request.QueryRequest;
 import com.vishal.queryTrack.dto.response.QueryResponse;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
 import com.vishal.queryTrack.mapper.QueryMapper;
+import com.vishal.queryTrack.models.Category;
 import com.vishal.queryTrack.models.Query;
 import com.vishal.queryTrack.models.User;
-import com.vishal.queryTrack.models.enums.Category;
 import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
 import com.vishal.queryTrack.models.enums.UserRole;
+import com.vishal.queryTrack.repo.CategoryRepo;
 import com.vishal.queryTrack.repo.QueryRepo;
 import com.vishal.queryTrack.repo.UserRepo;
 import com.vishal.queryTrack.services.QueryService;
@@ -20,7 +21,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -30,10 +30,12 @@ public class QueryServiceImpl implements QueryService {
     private static final Logger logger = LoggerFactory.getLogger(QueryServiceImpl.class);
     private final QueryRepo queryRepo;
     private final UserRepo userRepo;
+    private final CategoryRepo categoryRepo;
 
-    public QueryServiceImpl(QueryRepo queryRepo, UserRepo userRepo) {
+    public QueryServiceImpl(QueryRepo queryRepo, UserRepo userRepo, CategoryRepo categoryRepo) {
         this.queryRepo = queryRepo;
         this.userRepo = userRepo;
+        this.categoryRepo = categoryRepo;
     }
 
     @Override
@@ -67,7 +69,13 @@ public class QueryServiceImpl implements QueryService {
                     return new UsernameNotFoundException("User not found");
                 });
 
-        Query query = QueryMapper.toQuery(request, user);
+        Category category = categoryRepo.findByName(request.getCategory())
+                .orElseThrow(() -> {
+                    logger.warn("Category not found: {}", request.getCategory());
+                    return new IllegalArgumentException("Category not found");
+                });
+
+        Query query = QueryMapper.toQuery(request, user, category);
 
         Query savedQuery = queryRepo.save(query);
         logger.info("Successfully added query with ID: {}", savedQuery.getId());
@@ -109,7 +117,12 @@ public class QueryServiceImpl implements QueryService {
         }
         if (request.getCategory() != null) {
             logger.debug("Updating query category from '{}' to '{}' for query ID: {}", query.getCategory(), request.getCategory(), queryId);
-            query.setCategory(Category.valueOf(request.getCategory().toUpperCase()));
+            Category category = categoryRepo.findByName(request.getCategory())
+                    .orElseThrow(() -> {
+                        logger.warn("Category not found: {}", request.getCategory());
+                        return new IllegalArgumentException("Category not found");
+                    });
+            query.setCategory(category);
         }
         if (request.getPriority() != null) {
             logger.debug("Updating query priority from '{}' to '{}' for query ID: {}", query.getPriority(), request.getPriority(), queryId);
@@ -146,4 +159,5 @@ public class QueryServiceImpl implements QueryService {
         logger.info("Successfully deleted query with ID: {}", queryId);
     }
 }
+
 

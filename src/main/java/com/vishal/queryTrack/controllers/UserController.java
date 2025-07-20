@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/user")
+@RequestMapping("/api/v1/user")
 public class UserController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserController.class);
@@ -30,7 +30,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("")
+    @GetMapping
     public ResponseEntity<GenericResponse<UserDetailsResponse>> getMyDetails(
             @AuthenticationPrincipal UserPrincipal currentUser) {
 
@@ -43,7 +43,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @PutMapping("")
+    @PutMapping
     public ResponseEntity<GenericResponse<UserDetailsResponse>> updateMyDetails(
             @AuthenticationPrincipal UserPrincipal currentUser,
             @RequestBody UserDetailsRequest request) {

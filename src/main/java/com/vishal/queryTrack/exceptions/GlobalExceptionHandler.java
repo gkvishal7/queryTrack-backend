@@ -7,6 +7,7 @@ import com.vishal.queryTrack.exceptions.AuthException.UserAlreadyExistsException
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
@@ -14,12 +15,18 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<GenericResponse<?>> handleValidationExceptions(MethodArgumentNotValidException ex) {
@@ -94,8 +101,35 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<GenericResponse<?>> handleAccessDeniedException(AccessDeniedException ex) {
+        GenericResponse<?> response = GenericResponse.builder()
+            .message("Access Denied: You do not have the necessary permissions.")
+            .build();
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<GenericResponse<?>> handleNoHandlerFoundException(NoHandlerFoundException ex) {
+        logger.warn("No handler found for request: {}", ex.getRequestURL());
+        GenericResponse<?> response = GenericResponse.builder()
+            .message("Resource not found: " + ex.getRequestURL())
+            .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<GenericResponse<?>> handleNoResourceFoundException(NoResourceFoundException ex) {
+        logger.warn("No resource found for request: {}", ex.getResourcePath());
+        GenericResponse<?> response = GenericResponse.builder()
+            .message("Resource not found: " + ex.getResourcePath())
+            .build();
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<GenericResponse<?>> handleGenericException(Exception ex) {
+        logger.error("An unexpected error occurred: ", ex);
         GenericResponse<?> response = GenericResponse.builder()
             .message("An unexpected error occurred")
             .build();

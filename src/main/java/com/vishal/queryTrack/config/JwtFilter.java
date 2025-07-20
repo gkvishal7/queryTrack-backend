@@ -73,7 +73,7 @@ public class JwtFilter extends OncePerRequestFilter {
                             authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
     
                             SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-                            logger.debug("Successfully authenticated user: {}", emailId);
+                            logger.info("Successfully authenticated user: {} with authorities: {}", emailId, userDetails.getAuthorities());
                         } catch(UsernameNotFoundException ex) {
                             sendErrorResponse(response, "User Not Found", HttpStatus.UNAUTHORIZED);
                             logger.warn("User not found: {}", emailId);

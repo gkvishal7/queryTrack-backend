@@ -1,18 +1,16 @@
 package com.vishal.queryTrack.dto.response;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.vishal.queryTrack.models.enums.Category;
 import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Builder
 @Getter
@@ -26,7 +24,7 @@ public class QueryResponse {
     private String title;
     private String description;
     private QueryStatus status;
-    private Category category;
+    private String categoryName;
     private Priority priority;
     private LocalDateTime dateTime;
     private String emailId;

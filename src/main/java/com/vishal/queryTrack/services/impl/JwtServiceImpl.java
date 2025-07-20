@@ -37,12 +37,13 @@ public class JwtServiceImpl implements JwtService {
         this.secretKey = Keys.hmacShaKeyFor(SECRET.getBytes());
     }
 
-    private String generateToken(String emailId, UUID userId, long expirationTime)
+    private String generateToken(String emailId, UUID userId, String role, long expirationTime)
     {
         return Jwts.builder()
                 .claims()
                 .subject(emailId)
                 .add("userId", userId)
+                .add("role", role)
                 .issuer(ISSUER)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expirationTime))
@@ -51,14 +52,14 @@ public class JwtServiceImpl implements JwtService {
                 .compact();
     }
     
-    public String generateAccessToken(String emailId, UUID userId)
+    public String generateAccessToken(String emailId, UUID userId, String role)
     {
-        return generateToken(emailId, userId, ACCESS_TOKEN_EXPIRATION);
+        return generateToken(emailId, userId, role, ACCESS_TOKEN_EXPIRATION);
     }
 
-    public String generateRefreshToken(String emailId, UUID userId)
+    public String generateRefreshToken(String emailId, UUID userId, String role)
     {
-        return generateToken(emailId, userId, REFRESH_TOKEN_EXPIRATION);
+        return generateToken(emailId, userId, role, REFRESH_TOKEN_EXPIRATION);
     }
 
     public Claims extractClaims(String token)

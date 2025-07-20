@@ -51,8 +51,8 @@ public class AuthServiceImpl implements AuthService {
         userRepo.save(user);
         logger.info("User registered successfully with email: {}", request.getEmailId());
 
-        String accessToken = jwtService.generateAccessToken(user.getEmailId(), user.getId());
-        String refreshToken = jwtService.generateRefreshToken(user.getEmailId(), user.getId());
+        String accessToken = jwtService.generateAccessToken(user.getEmailId(), user.getId(), user.getRole().name());
+        String refreshToken = jwtService.generateRefreshToken(user.getEmailId(), user.getId(), user.getRole().name());
 
         RefreshToken savedRefreshToken = refreshTokenService.createRefreshToken(user, refreshToken);
 
@@ -67,8 +67,8 @@ public class AuthServiceImpl implements AuthService {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         User user = userRepo.findByEmailId(userDetails.getUsername()).orElseThrow(() -> new RuntimeException("User not found after authentication"));
 
-        String accessToken = jwtService.generateAccessToken(userDetails.getUsername(), user.getId());
-        String refreshToken = jwtService.generateRefreshToken(userDetails.getUsername(), user.getId());
+        String accessToken = jwtService.generateAccessToken(userDetails.getUsername(), user.getId(), user.getRole().name());
+        String refreshToken = jwtService.generateRefreshToken(userDetails.getUsername(), user.getId(), user.getRole().name());
 
         RefreshToken savedRefreshToken = refreshTokenService.createRefreshToken(user, refreshToken);
 
@@ -94,8 +94,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         User user = existingRefreshToken.getUser();
-        String newAccessToken = jwtService.generateAccessToken(user.getEmailId(), user.getId());
-        String newRefreshToken = jwtService.generateRefreshToken(user.getEmailId(), user.getId());
+        String newAccessToken = jwtService.generateAccessToken(user.getEmailId(), user.getId(), user.getRole().name());
+        String newRefreshToken = jwtService.generateRefreshToken(user.getEmailId(), user.getId(), user.getRole().name());
 
         refreshTokenService.deleteRefreshToken(existingRefreshToken.getToken());
         refreshTokenService.createRefreshToken(user, newRefreshToken);

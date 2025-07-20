@@ -2,10 +2,11 @@ package com.vishal.queryTrack.mapper;
 
 import com.vishal.queryTrack.dto.request.QueryRequest;
 import com.vishal.queryTrack.dto.response.QueryResponse;
+import com.vishal.queryTrack.dto.response.AdminQuerySummaryResponse;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
+import com.vishal.queryTrack.models.Category;
 import com.vishal.queryTrack.models.Query;
 import com.vishal.queryTrack.models.User;
-import com.vishal.queryTrack.models.enums.Category;
 import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
 
@@ -19,7 +20,7 @@ public class QueryMapper {
                 .title(query.getTitle())
                 .description(query.getDescription())
                 .status(query.getStatus())
-                .category(query.getCategory())
+                .categoryName(query.getCategory().getName())
                 .priority(query.getPriority())
                 .dateTime(query.getQueryIssueDate())
                 .emailId(query.getUser().getEmailId())
@@ -31,18 +32,31 @@ public class QueryMapper {
                 .queryId(query.getId())
                 .title(query.getTitle())
                 .status(query.getStatus())
-                .category(query.getCategory())
+                .categoryName(query.getCategory().getName())
                 .priority(query.getPriority())
                 .dateTime(query.getQueryIssueDate())
+                .emailId(query.getUser().getEmailId())
                 .build();
     }
 
-    public static Query toQuery(QueryRequest request, User user) {
+    public static AdminQuerySummaryResponse toQuerySummaryAdminResponse(Query query) {
+        return AdminQuerySummaryResponse.builder()
+                .queryId(query.getId())
+                .title(query.getTitle())
+                .status(query.getStatus())
+                .categoryName(query.getCategory().getName())
+                .priority(query.getPriority())
+                .dateTime(query.getQueryIssueDate())
+                .emailId(query.getUser().getEmailId())
+                .build();
+    }
+
+    public static Query toQuery(QueryRequest request, User user, Category category) {
         Query query = new Query();
         query.setQueryIssueDate(LocalDateTime.now());
         query.setTitle(request.getTitle());
         query.setDescription(request.getDescription());
-        query.setCategory(Category.valueOf(request.getCategory().toUpperCase()));
+        query.setCategory(category);
         query.setPriority(Priority.valueOf(request.getPriority().toUpperCase()));
         query.setStatus(QueryStatus.OPEN);
         query.setUser(user);

@@ -66,7 +66,7 @@ public class AuthServiceTests
     void setup()
     {
         loginRequest = new LoginRequest("user@gmail.com", "password@user");
-        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user", UserRole.USER);
+        registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user");
 
         user = User.builder()
                 .id(UUID.randomUUID())
@@ -87,8 +87,8 @@ public class AuthServiceTests
         Mockito.when(authenticationManager.authenticate(Mockito.any(Authentication.class))).thenReturn(authentication);
         Mockito.when(authentication.getPrincipal()).thenReturn(userDetails);
         Mockito.when(userRepo.findByEmailId("user@gmail.com")).thenReturn(Optional.of(user));
-        Mockito.when(jwtService.generateAccessToken(user.getEmailId(), user.getId())).thenReturn("access-token");
-        Mockito.when(jwtService.generateRefreshToken(user.getEmailId(), user.getId())).thenReturn("refresh-token");
+        Mockito.when(jwtService.generateAccessToken(user.getEmailId(), user.getId(), user.getRole().name())).thenReturn("access-token");
+        Mockito.when(jwtService.generateRefreshToken(user.getEmailId(), user.getId(), user.getRole().name())).thenReturn("refresh-token");
 
         RefreshToken savedRefreshToken = new RefreshToken();
         savedRefreshToken.setToken("refresh-token");
@@ -115,8 +115,8 @@ public class AuthServiceTests
             return u;
         });
 
-        Mockito.when(jwtService.generateAccessToken(Mockito.eq(registerRequest.getEmailId()), Mockito.any(UUID.class))).thenReturn("access-token");
-        Mockito.when(jwtService.generateRefreshToken(Mockito.eq(registerRequest.getEmailId()), Mockito.any(UUID.class))).thenReturn("refresh-token");
+        Mockito.when(jwtService.generateAccessToken(Mockito.eq(registerRequest.getEmailId()), Mockito.any(UUID.class), Mockito.eq(UserRole.USER.toString()))).thenReturn("access-token");
+        Mockito.when(jwtService.generateRefreshToken(Mockito.eq(registerRequest.getEmailId()), Mockito.any(UUID.class), Mockito.eq(UserRole.USER.toString()))).thenReturn("refresh-token");
 
         RefreshToken savedRefreshToken = new RefreshToken();
         savedRefreshToken.setToken("refresh-token");
