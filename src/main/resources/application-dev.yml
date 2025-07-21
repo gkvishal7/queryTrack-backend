@@ -1,34 +1,18 @@
 spring:
-  application:
-    name: queryTrack-backend
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
-  
-  flyway:
-    enabled: true
-    # default-schema: queryTrack
-    locations: classpath:db/migration
-    baseline-on-migrate: true
-
-
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
   jpa:
+    generate-ddl: false
     hibernate:
       ddl-auto: none
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
     properties:
       hibernate:
-        default_schema: queryTrack
         format_sql: true
-    show-sql: true
-
-  
-
-jwt:
-  secret: ${SECRET_KEY}
-  issuer: ${ISSUER}
+  flyway:
+    baseline-on-migrate: true
 
 logging:
   level:
@@ -36,3 +20,12 @@ logging:
       hibernate:
         SQL: DEBUG
       flywaydb: DEBUG
+      springframework: DEBUG
+      springframework.security: DEBUG
+    com:
+      vishal:
+        queryTrack: DEBUG
+
+jwt:
+  secret: ${SECRET_KEY}
+  issuer: ${ISSUER}
