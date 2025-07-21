@@ -57,18 +57,12 @@ public class UserMapper {
     }
 
     public static void updateUserDetailsFromRequest(UserDetailsRequest request, User user) {
-        if (request.getUsername() != null) {
-            user.setUsername(request.getUsername());
-        }
-        if (request.getEmailId() != null) {
-            user.setEmailId(request.getEmailId());
-        }
-        if (request.getPhoneNumber() != null) {
-            user.setPhoneNumber(request.getPhoneNumber());
-        }
-        if (request.getDepartment() != null) {
-            user.setDepartment(request.getDepartment());
-        }
+
+        user.setUsername(request.getUsername());
+        user.setEmailId(request.getEmailId());
+        user.setPhoneNumber(request.getPhoneNumber());
+        user.setDepartment(request.getDepartment());
+
     }
 
     public static AdminUserSummaryResponse toAdminUserSummaryResponse(User user, long numberOfQueries) {

@@ -90,7 +90,7 @@ public class AdminServiceImpl implements AdminService {
                     return new IllegalArgumentException("Category not found");
                 });
 
-        if (request.getName() != null && !request.getName().equalsIgnoreCase(category.getName())) {
+        if (!request.getName().equalsIgnoreCase(category.getName())) {
             if (categoryRepo.findByName(request.getName()).isPresent()) {
                 logger.warn("Cannot update category ID {}: Name {} already exists.", id, request.getName());
                 throw new IllegalArgumentException("Category with this name already exists");

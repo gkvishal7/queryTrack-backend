@@ -103,31 +103,28 @@ public class QueryServiceImpl implements QueryService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to update this query");
         }
 
-        if (request.getTitle() != null) {
-            logger.debug("Updating query title from '{}' to '{}' for query ID: {}", query.getTitle(), request.getTitle(), queryId);
-            query.setTitle(request.getTitle());
-        }
-        if (request.getDescription() != null) {
-            logger.debug("Updating query description for query ID: {}", queryId);
-            query.setDescription(request.getDescription());
-        }
-        if (request.getStatus() != null) {
-            logger.debug("Updating query status from '{}' to '{}' for query ID: {}", query.getStatus(), request.getStatus(), queryId);
-            query.setStatus(QueryStatus.valueOf(request.getStatus().toUpperCase()));
-        }
-        if (request.getCategory() != null) {
-            logger.debug("Updating query category from '{}' to '{}' for query ID: {}", query.getCategory(), request.getCategory(), queryId);
-            Category category = categoryRepo.findByName(request.getCategory())
-                    .orElseThrow(() -> {
-                        logger.warn("Category not found: {}", request.getCategory());
-                        return new IllegalArgumentException("Category not found");
-                    });
-            query.setCategory(category);
-        }
-        if (request.getPriority() != null) {
-            logger.debug("Updating query priority from '{}' to '{}' for query ID: {}", query.getPriority(), request.getPriority(), queryId);
-            query.setPriority(Priority.valueOf(request.getPriority().toUpperCase()));
-        }
+       
+        logger.debug("Updating query title from '{}' to '{}' for query ID: {}", query.getTitle(), request.getTitle(), queryId);
+        query.setTitle(request.getTitle());
+    
+    
+        logger.debug("Updating query description for query ID: {}", queryId);
+        query.setDescription(request.getDescription());
+    
+        logger.debug("Updating query status from '{}' to '{}' for query ID: {}", query.getStatus(), request.getStatus(), queryId);
+        query.setStatus(QueryStatus.valueOf(request.getStatus().toUpperCase()));
+    
+        logger.debug("Updating query category from '{}' to '{}' for query ID: {}", query.getCategory(), request.getCategory(), queryId);
+        Category category = categoryRepo.findByName(request.getCategory())
+                .orElseThrow(() -> {
+                    logger.warn("Category not found: {}", request.getCategory());
+                    return new IllegalArgumentException("Category not found");
+                });
+        query.setCategory(category);
+
+    
+        logger.debug("Updating query priority from '{}' to '{}' for query ID: {}", query.getPriority(), request.getPriority(), queryId);
+        query.setPriority(Priority.valueOf(request.getPriority().toUpperCase()));
 
         Query updatedQuery = queryRepo.save(query);
         logger.info("Successfully updated query with ID: {}", updatedQuery.getId());

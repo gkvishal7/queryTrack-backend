@@ -24,14 +24,8 @@ public class CategoryMapper {
     }
 
     public static void updateCategoryFromRequest(CategoryRequest request, Category category) {
-        if (request.getName() != null) {
-            category.setName(request.getName());
-        }
-        if (request.getIcon() != null) {
-            category.setIcon(request.getIcon());
-        }
-        if (request.getDescription() != null) {
-            category.setDescription(request.getDescription());
-        }
+        category.setName(request.getName());
+        category.setIcon(request.getIcon());
+        category.setDescription(request.getDescription());
     }
 }
