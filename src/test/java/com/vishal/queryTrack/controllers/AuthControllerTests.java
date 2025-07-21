@@ -38,7 +38,6 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAut
 
 @WebMvcTest(controllers = AuthController.class, excludeAutoConfiguration = {SecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class})
 @Import(AuthControllerTests.NoSecurityConfig.class)
-@ActiveProfiles("test")
 public class AuthControllerTests {
 
     @Autowired
