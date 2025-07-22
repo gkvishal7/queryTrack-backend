@@ -26,11 +26,6 @@ spring:
     default-schema: queryTrack
     locations: classpath:db/migration
 
-  mvc:
-    throw-exception-if-no-handler-found: true
-  web:
-    resources:
-      add-mappings: false
 
 jwt:
   secret: ${SECRET_KEY}
