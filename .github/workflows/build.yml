@@ -2,7 +2,7 @@ name: Java CI with Maven
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, fix, test, test1 ]
   pull_request:
     branches: [ main ]
 
@@ -26,9 +26,9 @@ jobs:
           --health-retries=5
 
     env:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/queryTrack
-      SPRING_DATASOURCE_USERNAME: ${{ secrets.DB_USERNAME }}
-      SPRING_DATASOURCE_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_URL: jdbc:postgresql://localhost:5432/queryTrack
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
       SPRING_PROFILES_ACTIVE: dev
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
       ISSUER: ${{ secrets.ISSUER }}
