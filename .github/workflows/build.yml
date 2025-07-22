@@ -2,7 +2,7 @@ name: Java CI with Maven
 
 on:
   push:
-    branches: [ main, fix, test, test1 ]
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
