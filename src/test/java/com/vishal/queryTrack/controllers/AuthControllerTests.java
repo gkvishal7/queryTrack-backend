@@ -27,7 +27,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -37,7 +36,7 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 import org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration;
 
 @WebMvcTest(controllers = AuthController.class, excludeAutoConfiguration = {SecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class})
-@Import(AuthControllerTests.NoSecurityConfig.class)
+
 public class AuthControllerTests {
 
     @Autowired
@@ -65,16 +64,7 @@ public class AuthControllerTests {
         .role(UserRole.USER)
         .build();
 
-    @TestConfiguration
-    static class NoSecurityConfig {
-        @Bean
-        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-            http.csrf(customizer -> customizer.disable())
-                .authorizeHttpRequests( request -> request.anyRequest().permitAll());
-
-            return http.build();
-        }
-    }
+    
 
     @BeforeEach
     void setup() {
