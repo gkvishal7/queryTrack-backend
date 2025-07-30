@@ -94,8 +94,12 @@ public class JwtServiceImpl implements JwtService {
 
     public boolean isTokenValid(String token)
     {
-        return new Date().before(extractExpiration(token))
-                && extractIssuer(token).equals(ISSUER);
+        try {
+            return new Date().before(extractExpiration(token))
+                    && extractIssuer(token).equals(ISSUER);
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            return false;
+        }
     }
 
 }
