@@ -1,40 +1,24 @@
 spring:
-  application:
-    name: queryTrack-backend
-  datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
-  
-  flyway:
-    enabled: true
-    # default-schema: queryTrack
-    locations: classpath:db/migration
-    baseline-on-migrate: true
-
   jpa:
-    hibernate:
-      ddl-auto: none
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    generate-ddl: true # Override base for dev
     properties:
       hibernate:
-        default_schema: queryTrack
-        format_sql: true
-    show-sql: true
-
-jwt:
-  secret: ${SECRET_KEY}
-  issuer: ${ISSUER}
+        format_sql: true # Override base for dev
+    show-sql: true # Override base for dev
+  sql:
+    init:
+      mode: always # Override base for dev
+  flyway:
+    baseline-on-migrate: true # Specific to dev setup
 
 logging:
   level:
     org:
       hibernate:
-        SQL: DEBUG
-      flywaydb: DEBUG
-      springframework: DEBUG
-      springframework.security: DEBUG
+        SQL: DEBUG # Override base for dev
+      flywaydb: DEBUG # Override base for dev
+      springframework: DEBUG # Override base for dev
+      springframework.security: DEBUG # Override base for dev
     com:
       vishal:
-        queryTrack: DEBUG
+        queryTrack: DEBUG # Override base for dev

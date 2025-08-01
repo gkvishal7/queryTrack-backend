@@ -1,38 +1,19 @@
 spring:
-  datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
   jpa:
-    generate-ddl: true
-    hibernate:
-      ddl-auto: none
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       hibernate:
-        default_schema: queryTrack
-        format_sql: true
-    show-sql: false
+        format_sql: false # Explicitly ensure false, though now default in base
   flyway:
-    enabled: true
-    schemas: queryTrack
-    default-schema: queryTrack
-    locations: classpath:db/migration
-    baseline-on-migrate: false
-
-jwt:
-  secret: ${SECRET_KEY}
-  issuer: ${ISSUER}
+    baseline-on-migrate: false # Specific to prod setup
 
 logging:
   level:
     org:
       hibernate:
-        SQL: INFO
-      flywaydb: INFO
-      springframework: INFO
-      springframework.security: INFO
+        SQL: INFO # Explicitly ensure INFO, though now default in base
+      flywaydb: INFO # Explicitly ensure INFO, though now default in base
+      springframework: INFO # Explicitly ensure INFO, though now default in base
+      springframework.security: INFO # Explicitly ensure INFO, though now default in base
     com:
       vishal:
-        queryTrack: INFO
+        queryTrack: INFO # Explicitly ensure INFO, though now default in base
