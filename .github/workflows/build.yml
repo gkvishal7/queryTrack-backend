@@ -73,11 +73,9 @@ jobs:
         aws-region: ap-south-1
 
     - name: Deploy to EC2 via SSM
-      uses: aws-actions/aws-ssm-run-command@v1
-      id: ssm_command
-      with:
-        instance-ids: ${{ secrets.EC2_INSTANCE_ID }}
-        command: |
+      run: |
+        # Define the deployment script as a multi-line string
+        DEPLOY_SCRIPT=$(cat << 'EOF'
           # Log in to GHCR using the PAT
           cat /home/${{ secrets.EC2_USERNAME }}/github_pat.txt | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
 
@@ -92,3 +90,12 @@ jobs:
           docker run -d --name query-track-app --restart always -p 8080:8080 \
             --env-file /home/${{ secrets.EC2_USERNAME }}/app.env \
             ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
+        EOF
+        )
+        # Send the command via AWS SSM
+        aws ssm send-command \
+          --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
+          --document-name "AWS-RunShellScript" \
+          --parameters "commands=["$DEPLOY_SCRIPT"]" \
+          --comment "Deploy application from GitHub Actions" \
+          --output text
