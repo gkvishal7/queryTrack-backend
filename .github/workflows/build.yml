@@ -64,14 +64,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: "Verify EC2_HOST Secret"
+    - name: "Debug: Check EC2_HOST Secret"
       run: |
-        if [ -z "${{ secrets.EC2_HOST }}" ]; then
-          echo "Error: The EC2_HOST secret is empty or not configured."
-          echo "Please go to your repository's Settings > Secrets and variables > Actions and ensure EC2_HOST is created and has a value."
-          exit 1
+        SECRET_LENGTH=${#secrets.EC2_HOST}
+        if [ "$SECRET_LENGTH" -gt 0 ]; then
+          echo "Success: EC2_HOST secret is loaded. Length: $SECRET_LENGTH"
         else
-          echo "Success: EC2_HOST secret is loaded."
+          echo "Error: EC2_HOST secret is NOT loaded or is empty."
+          exit 1
         fi
 
     - name: Deploy to EC2
