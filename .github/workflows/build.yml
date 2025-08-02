@@ -77,25 +77,38 @@ jobs:
         # Define the deployment script as a multi-line string
         DEPLOY_SCRIPT=$(cat << 'EOF'
           # Log in to GHCR using the PAT
-          cat /home/${{ secrets.EC2_USERNAME }}/github_pat.txt | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
+          sudo cat /home/${{ secrets.EC2_USERNAME }}/github_pat.txt | sudo docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
+          echo "Docker login exit code: $?"
 
           # Stop and remove old container
-          docker stop query-track-app || true
-          docker rm query-track-app || true
+          sudo docker stop query-track-app || true
+          echo "Docker stop exit code: $?"
+          sudo docker rm query-track-app || true
+          echo "Docker rm exit code: $?"
 
           # Pull the new image
-          docker pull ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
+          sudo docker pull ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
+          echo "Docker pull exit code: $?"
 
           # Run the new container
-          docker run -d --name query-track-app --restart always -p 8080:8080 \
+          sudo docker run -d --name query-track-app --restart always -p 8080:8080 \
             --env-file /home/${{ secrets.EC2_USERNAME }}/app.env \
             ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
+          echo "Docker run exit code: $?"
+
+          # Check container status (all, including exited ones)
+          echo "Checking all docker containers:"
+          sudo docker ps -a
+
+          # Check logs if container exists
+          echo "Checking logs for query-track-app:"
+          sudo docker logs query-track-app || true
         EOF
         )
-        # Send the command via AWS SSM
+        # Escape the script for JSON and send the command via AWS SSM
         aws ssm send-command \
           --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
           --document-name "AWS-RunShellScript" \
-          --parameters "commands=["$DEPLOY_SCRIPT"]" \
+          --parameters "commands=$(echo "$DEPLOY_SCRIPT" | jq -Rsa .)" \
           --comment "Deploy application from GitHub Actions" \
           --output text

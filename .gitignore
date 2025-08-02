@@ -33,6 +33,7 @@ build/
 
 ### VS Code ###
 .vscode/
+GEMINI_CONTEXT.md
 
 .env.*
 .env.local
