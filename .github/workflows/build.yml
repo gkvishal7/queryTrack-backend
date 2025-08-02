@@ -56,7 +56,7 @@ jobs:
       with:
         context: .
         push: true
-        tags: ghcr.io/${{ github.repository_owner }}/queryTrack:${{ github.sha }}
+        tags: ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
 
   deploy:
     needs: build_and_push_image
@@ -78,9 +78,9 @@ jobs:
           docker rm query-track-app || true
 
           # Pull the new image
-          docker pull ghcr.io/${{ github.repository_owner }}/querytrack:${{ github.sha }}
+          docker pull ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
 
           # Run the new container
           docker run -d --name query-track-app --restart always -p 8080:8080 \
             --env-file /home/${{ secrets.EC2_USERNAME }}/app.env \
-            ghcr.io/${{ github.repository_owner }}/querytrack:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
