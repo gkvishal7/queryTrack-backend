@@ -64,6 +64,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    - name: "Verify EC2_HOST Secret"
+      run: |
+        if [ -z "${{ secrets.EC2_HOST }}" ]; then
+          echo "Error: The EC2_HOST secret is empty or not configured."
+          echo "Please go to your repository's Settings > Secrets and variables > Actions and ensure EC2_HOST is created and has a value."
+          exit 1
+        else
+          echo "Success: EC2_HOST secret is loaded."
+        fi
+
     - name: Deploy to EC2
       uses: appleboy/ssh-action@master
       with:
