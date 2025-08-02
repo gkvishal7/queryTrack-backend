@@ -62,14 +62,14 @@ jobs:
   deploy:
     needs: build_and_push_image
     runs-on: ubuntu-latest
+    environment: Prod
 
     steps:
-    - name: "Debug: Check EC2_HOST Secret"
+    - name: "Debug: Check Secrets"
       run: |
-        SECRET_LENGTH=${#secrets.EC2_HOST}
-        if [ "$SECRET_LENGTH" -gt 0 ]; then
-          echo "Success: EC2_HOST secret is loaded. Length: $SECRET_LENGTH"
-        else
+        echo "Length of EC2_HOST: ${#secrets.EC2_HOST}"
+        echo "Length of TEST_SECRET: ${#secrets.TEST_SECRET}"
+        if [ -z "${{ secrets.EC2_HOST }}" ]; then
           echo "Error: EC2_HOST secret is NOT loaded or is empty."
           exit 1
         fi
