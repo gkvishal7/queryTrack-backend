@@ -66,10 +66,13 @@ jobs:
 
     steps:
     - name: "Debug: Check Secrets"
+      env:
+        EC2_HOST_SECRET: ${{ secrets.EC2_HOST }}
+        TEST_SECRET_VALUE: ${{ secrets.TEST_SECRET }}
       run: |
-        echo "Length of EC2_HOST: ${#secrets.EC2_HOST}"
-        echo "Length of TEST_SECRET: ${#secrets.TEST_SECRET}"
-        if [ -z "${{ secrets.EC2_HOST }}" ]; then
+        echo "Length of EC2_HOST: ${#EC2_HOST_SECRET}"
+        echo "Length of TEST_SECRET: ${#TEST_SECRET_VALUE}"
+        if [ -z "$EC2_HOST_SECRET" ]; then
           echo "Error: EC2_HOST secret is NOT loaded or is empty."
           exit 1
         fi
