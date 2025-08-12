@@ -66,7 +66,7 @@ public class AdminServiceTests {
 
     @Test
     void getAllUserSummaries_returnsListOfSummaries() {
-        when(userRepo.findAll()).thenReturn(Arrays.asList(user));
+        when(userRepo.findByRole(UserRole.USER)).thenReturn(Arrays.asList(user));
         when(queryRepo.countByUser(user)).thenReturn(5L);
 
         List<AdminUserSummaryResponse> result = adminService.getAllUserSummaries();
@@ -75,7 +75,7 @@ public class AdminServiceTests {
         assertEquals(1, result.size());
         assertEquals("test@example.com", result.get(0).getEmailId());
         assertEquals(5L, result.get(0).getNumberOfQueries());
-        verify(userRepo, times(1)).findAll();
+        verify(userRepo, times(1)).findByRole(UserRole.USER);
         verify(queryRepo, times(1)).countByUser(user);
     }
 

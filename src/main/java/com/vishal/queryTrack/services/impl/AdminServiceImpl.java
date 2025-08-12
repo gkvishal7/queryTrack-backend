@@ -7,6 +7,7 @@ import com.vishal.queryTrack.mapper.CategoryMapper;
 import com.vishal.queryTrack.mapper.UserMapper;
 import com.vishal.queryTrack.models.Category;
 import com.vishal.queryTrack.models.User;
+import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.repo.CategoryRepo;
 import com.vishal.queryTrack.repo.QueryRepo;
 import com.vishal.queryTrack.repo.UserRepo;
@@ -15,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -36,8 +38,11 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public List<AdminUserSummaryResponse> getAllUserSummaries() {
         logger.info("Fetching all user summaries for admin view.");
-        List<User> users = userRepo.findAll();
-
+        List<User> users = userRepo.findByRole(UserRole.USER);
+        if (users.isEmpty()) {
+            logger.warn("No users found with role USER.");
+            return Collections.emptyList();
+        }
         return users.stream()
                 .map(user -> {
                     long numberOfQueries = queryRepo.countByUser(user);
