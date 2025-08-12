@@ -2,7 +2,7 @@ name: QueryTrack CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, CI-setup ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
