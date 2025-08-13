@@ -47,6 +47,11 @@ public class AuthServiceImpl implements AuthService {
             throw new AuthException.UserAlreadyExistsException("User with this email already exists");
         }
 
+        if (userRepo.findByPhoneNumber(request.getPhoneNumber()).isPresent()) {
+            logger.warn("Registration failed: Phone Number {} already exists", request.getPhoneNumber());
+            throw new AuthException.UserAlreadyExistsException("User with this phone number already exists");
+        }
+
         User user = UserMapper.toUser(request, passwordEncoder);
         userRepo.save(user);
         logger.info("User registered successfully with email: {}", request.getEmailId());
