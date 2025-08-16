@@ -29,18 +29,19 @@ public class QueryController {
     }
 
     @GetMapping
-    public ResponseEntity<GenericResponse<List<QuerySummaryResponse>>> getQueries() {
-        logger.info("Get queries request received");
-        List<QuerySummaryResponse> queryList = queryService.getQueries();
+    public ResponseEntity<GenericResponse<List<QuerySummaryResponse>>> getQueries(@RequestParam(defaultValue = "0") int page,
+                                                                                  @RequestParam(defaultValue = "3") int size, @AuthenticationPrincipal UserPrincipal currentUser) {
+        logger.info("Get queries request received with page: {} and size: {}", page, size);
+        List<QuerySummaryResponse> queryList = queryService.getQueries(page, size, currentUser.getId());
         logger.info("Queries retrieved successfully");
         GenericResponse<List<QuerySummaryResponse>> genericResponse = new GenericResponse<>("Queries retrieved successfully", queryList);
         return ResponseEntity.ok(genericResponse);
     }
 
     @GetMapping("/{queryId}")
-    public ResponseEntity<GenericResponse<QueryResponse>> getQueryById(@PathVariable UUID queryId) {
+    public ResponseEntity<GenericResponse<QueryResponse>> getQueryById(@PathVariable UUID queryId, @AuthenticationPrincipal UserPrincipal currentUser) {
         logger.info("Get query by id request received for queryId: {}", queryId);
-        QueryResponse queryResponse = queryService.getQueryById(queryId);
+        QueryResponse queryResponse = queryService.getQueryById(queryId, currentUser.getId());
         logger.info("Query retrieved successfully for queryId: {}", queryId);
         GenericResponse<QueryResponse> genericResponse = new GenericResponse<>("Query retrieved successfully", queryResponse);
         return ResponseEntity.ok(genericResponse);

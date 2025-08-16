@@ -18,17 +18,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -77,21 +84,31 @@ public class QueryServiceTests {
 
     @Test
     void getQueries_shouldReturnListOfQuerySummaries() {
-        when(queryRepo.findAll()).thenReturn(Arrays.asList(query));
 
-        List<QuerySummaryResponse> result = queryService.getQueries();
+        Mockito.when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
+        int page = 0, size = 10;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "queryIssueDate"));
+        Page<Query> queryPage = new PageImpl<>(List.of(query, query, query));
+        Mockito.when(queryRepo.findByUser(user, pageable)).thenReturn(queryPage);
 
+        // Act
+        List<QuerySummaryResponse> result = queryService.getQueries(page, size, user.getId());
+
+        // Assert
         assertNotNull(result);
-        assertEquals(1, result.size());
+        assertEquals(3, result.size());
+        Mockito.verify(queryRepo).findByUser(user, pageable);
         assertEquals("Test Query", result.get(0).getTitle());
-        verify(queryRepo, times(1)).findAll();
+        verify(queryRepo, atMostOnce()).findAll(pageable);
+
     }
 
     @Test
     void getQueryById_returnsQuery_whenFound() {
+        when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
         when(queryRepo.findById(query.getId())).thenReturn(Optional.of(query));
 
-        QueryResponse result = queryService.getQueryById(query.getId());
+        QueryResponse result = queryService.getQueryById(query.getId(), user.getId());
 
         assertNotNull(result);
         assertEquals("Test Query", result.getTitle());
@@ -100,9 +117,10 @@ public class QueryServiceTests {
 
     @Test
     void getQueryById_throwsException_whenNotFound() {
+        when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
         when(queryRepo.findById(any(UUID.class))).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> queryService.getQueryById(UUID.randomUUID()));
+        assertThrows(IllegalArgumentException.class, () -> queryService.getQueryById(UUID.randomUUID(), user.getId()));
         verify(queryRepo, times(1)).findById(any(UUID.class));
     }
 

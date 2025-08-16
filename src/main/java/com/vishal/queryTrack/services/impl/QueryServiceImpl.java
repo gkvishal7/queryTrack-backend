@@ -16,6 +16,10 @@ import com.vishal.queryTrack.repo.UserRepo;
 import com.vishal.queryTrack.services.QueryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -39,25 +43,58 @@ public class QueryServiceImpl implements QueryService {
     }
 
     @Override
-    public List<QuerySummaryResponse> getQueries() {
-        logger.info("Attempting to fetch all queries.");
-        List<QuerySummaryResponse> queries = queryRepo.findAll().stream()
-                .map(QueryMapper::toQuerySummaryResponse)
-                .collect(Collectors.toList());
+    public List<QuerySummaryResponse> getQueries(int page, int size, UUID userId) {
+        logger.info("Attempting to fetch queries with pagination. Page: {}, Size: {}", page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "queryIssueDate"));
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> {
+                    logger.error("User not found in database for ID: {}", userId);
+                    return new UsernameNotFoundException("User not found for ID: " + userId);
+                });
+        logger.debug("Fetching queries for user: {}", user.getEmailId());
+        
+                            
+        if(user.getRole().equals(UserRole.ADMIN)) {
+            logger.info("Admin user detected, fetching all queries.");
+            return queryRepo.findAll(pageable).getContent().stream()
+                    .map(QueryMapper::toQuerySummaryResponse)
+                    .collect(Collectors.toList());
+        }
+            
+        Page<Query> queryPage =  queryRepo.findByUser(user, pageable);
+        List<QuerySummaryResponse> queries = queryPage.getContent().stream()
+                        .map(QueryMapper::toQuerySummaryResponse)
+                        .collect(Collectors.toList());
         logger.info("Successfully fetched {} queries.", queries.size());
         return queries;
     }
 
     @Override
-    public QueryResponse getQueryById(UUID queryId) {
+    public QueryResponse getQueryById(UUID queryId, UUID userId) {
         logger.info("Attempting to fetch query with ID: {}", queryId);
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> {
+                    logger.warn("User not found with ID: {}", userId);
+                    return new UsernameNotFoundException("User not found");
+                });
+                            
         Query query = queryRepo.findById(queryId)
                 .orElseThrow(() -> {
                     logger.warn("Query not found with ID: {}", queryId);
                     return new IllegalArgumentException("Query not found");
                 });
+
+        if (!user.getRole().equals(UserRole.ADMIN) && !query.getUser().getId().equals(user.getId()) ) {
+            logger.warn("Unauthorized attempt to delete query ID: {} by user ID: {}", queryId, userId);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to delete this query");
+        }
+
+        logger.info("Fetching query with Id {}", queryId);
         logger.info("Successfully fetched query with ID: {}", queryId);
         return QueryMapper.toQueryResponse(query);
+                
     }
 
     @Override
@@ -110,9 +147,11 @@ public class QueryServiceImpl implements QueryService {
     
         logger.debug("Updating query description for query ID: {}", queryId);
         query.setDescription(request.getDescription());
-    
-        logger.debug("Updating query status from '{}' to '{}' for query ID: {}", query.getStatus(), request.getStatus(), queryId);
-        query.setStatus(QueryStatus.valueOf(request.getStatus().toUpperCase()));
+        
+        if(request.getStatus() != null){
+            logger.debug("Updating query status from '{}' to '{}' for query ID: {}", query.getStatus(), request.getStatus(), queryId);
+            query.setStatus(QueryStatus.valueOf(request.getStatus().toUpperCase()));
+        }
     
         logger.debug("Updating query category from '{}' to '{}' for query ID: {}", query.getCategory(), request.getCategory(), queryId);
         Category category = categoryRepo.findByName(request.getCategory())

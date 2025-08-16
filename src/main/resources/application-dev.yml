@@ -17,8 +17,8 @@ logging:
       hibernate:
         SQL: DEBUG # Override base for dev
       flywaydb: DEBUG # Override base for dev
-      springframework: DEBUG # Override base for dev
-      springframework.security: DEBUG # Override base for dev
+      springframework: INFO # Override base for dev
+      springframework.security: INFO # Override base for dev
     com:
       vishal:
         queryTrack: DEBUG # Override base for dev

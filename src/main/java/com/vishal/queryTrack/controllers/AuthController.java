@@ -12,11 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-import java.util.UUID;
-
 @RestController
-@RequestMapping("/api/public")
+@RequestMapping("/api/v1/public")
 public class AuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
@@ -68,17 +65,5 @@ public class AuthController {
         GenericResponse<AuthResponse> genericResponse = new GenericResponse<>("Token refreshed successfully", authResponse);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(genericResponse);
-    }
-
-    @DeleteMapping("/deleteUser")
-    public ResponseEntity<GenericResponse<String>> deleteUser(@RequestBody Map<String, UUID> userId) {
-        UUID id = userId.get("userId");
-        logger.info("Delete user request received for userId: {}", id);
-        String message = authService.deleteUser(id);
-        logger.info("User deletion completed for userId: {}", id);
-
-        GenericResponse<String> genericResponse = new GenericResponse<>(message, null);
-
-        return ResponseEntity.ok(genericResponse);
     }
 }
