@@ -20,6 +20,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,6 +30,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Arrays;
 import java.util.List;
@@ -110,10 +112,14 @@ public class AdminControllerTests {
 
     @Test
     void getAllUserSummaries_success_asAdmin() throws Exception {
+        int page = 0, size = 1;
         List<AdminUserSummaryResponse> userSummaries = Arrays.asList(new AdminUserSummaryResponse(UUID.randomUUID(), "User One", "user1@example.com", UserRole.USER, Department.HR, "1234567890", 5L));
-        Mockito.when(adminService.getAllUserSummaries()).thenReturn(userSummaries);
+        Mockito.when(adminService.getAllUserSummaries(page, size)).thenReturn(userSummaries);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/admin/users").with(user(adminUser)))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/admin/users")
+                .param("page", String.valueOf(page))
+                .param("size", String.valueOf(size))
+                .with(user(adminUser)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("User summaries fetched successfully."))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[0].emailId").value("user1@example.com"));
@@ -129,6 +135,28 @@ public class AdminControllerTests {
     void getAllUserSummaries_unauthorized_asAnonymous() throws Exception {
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/admin/users"))
                 .andExpect(MockMvcResultMatchers.status().isForbidden());
+    }
+
+    @Test
+    void deleteUserTest_success() throws Exception {
+        
+        Mockito.when(adminService.deleteUser(Mockito.any(UUID.class)))
+            .thenReturn("User deleted successfully");
+            
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/admin/users/{userId}", UUID.randomUUID()).with(user(adminUser)))
+            .andExpect(MockMvcResultMatchers.status().isOk())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("User deleted successfully"));
+    }
+
+    @Test
+    void deleteUserTest_unauthorized() throws Exception {
+
+        Mockito.when(adminService.deleteUser(Mockito.any(UUID.class)))
+            .thenThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Access Denied: You do not have the necessary permissions."));
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/admin/users/{userId}", UUID.randomUUID()).with(user(regularUser)))
+            .andExpect(MockMvcResultMatchers.status().isForbidden())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Access Denied: You do not have the necessary permissions."));
     }
 
     @Test

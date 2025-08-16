@@ -3,6 +3,7 @@ package com.vishal.queryTrack.services.impl;
 import com.vishal.queryTrack.dto.request.CategoryRequest;
 import com.vishal.queryTrack.dto.response.AdminUserSummaryResponse;
 import com.vishal.queryTrack.dto.response.CategoryResponse;
+import com.vishal.queryTrack.exceptions.AuthException;
 import com.vishal.queryTrack.mapper.CategoryMapper;
 import com.vishal.queryTrack.mapper.UserMapper;
 import com.vishal.queryTrack.models.Category;
@@ -14,6 +15,9 @@ import com.vishal.queryTrack.repo.UserRepo;
 import com.vishal.queryTrack.services.AdminService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -36,9 +40,11 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public List<AdminUserSummaryResponse> getAllUserSummaries() {
-        logger.info("Fetching all user summaries for admin view.");
-        List<User> users = userRepo.findByRole(UserRole.USER);
+    public List<AdminUserSummaryResponse> getAllUserSummaries(int page, int size) {
+        logger.info("Fetching paginated user summaries for admin view. Page: {}, Size: {}", page, size);
+        Pageable pageable = PageRequest.of(page, size);
+        Page<User> userPage = userRepo.findByRole(UserRole.USER, pageable);
+        List<User> users = userPage.getContent();
         if (users.isEmpty()) {
             logger.warn("No users found with role USER.");
             return Collections.emptyList();
@@ -49,6 +55,15 @@ public class AdminServiceImpl implements AdminService {
                     return UserMapper.toAdminUserSummaryResponse(user, numberOfQueries);
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public String deleteUser(UUID id) {
+        logger.info("Processing delete user for ID: {}", id);
+        User user = userRepo.findById(id).orElseThrow(() -> new AuthException.UserNotFoundException("User not found"));
+        userRepo.delete(user);
+        logger.info("User deleted successfully for ID: {}", id);
+        return "User deleted successfully";
     }
 
     @Override

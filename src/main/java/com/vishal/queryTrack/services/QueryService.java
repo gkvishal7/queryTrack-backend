@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.UUID;
 
 public interface QueryService {
-    List<QuerySummaryResponse> getQueries();
-    QueryResponse getQueryById(UUID queryId);
+    List<QuerySummaryResponse> getQueries(int page, int size, UUID userId);
+    QueryResponse getQueryById(UUID queryId, UUID userId);
     QueryResponse addQuery(QueryRequest request, UUID userId);
     QueryResponse updateQuery(QueryRequest request, UUID queryId, UUID userId);
     void deleteQuery(UUID queryId, UUID userId);

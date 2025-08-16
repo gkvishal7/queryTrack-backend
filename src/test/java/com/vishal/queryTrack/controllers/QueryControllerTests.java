@@ -83,18 +83,22 @@ public class QueryControllerTests {
 
     @Test
     void getQueries_success() throws Exception {
+        int page = 0, size = 1;
         List<QuerySummaryResponse> queryList = Arrays.asList(querySummaryResponse);
-        Mockito.when(queryService.getQueries()).thenReturn(queryList);
+        Mockito.when(queryService.getQueries(Mockito.eq(page), Mockito.eq(size), Mockito.eq(currentUser.getId()))).thenReturn(queryList);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/queries").with(user(currentUser)))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Queries retrieved successfully"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data[0].title").value("Test Title"));
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/queries")
+            .param("page", String.valueOf(page))
+            .param("size", String.valueOf(size))
+            .with(user(currentUser)))
+            .andExpect(MockMvcResultMatchers.status().isOk())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Queries retrieved successfully"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data[0].title").value("Test Title"));
     }
 
     @Test
     void getQueryById_success() throws Exception {
-        Mockito.when(queryService.getQueryById(queryResponse.getQueryId())).thenReturn(queryResponse);
+        Mockito.when(queryService.getQueryById(Mockito.eq(queryResponse.getQueryId()), Mockito.eq(currentUser.getId()))).thenReturn(queryResponse);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/queries/{queryId}", queryResponse.getQueryId()).with(user(currentUser)))
                 .andExpect(MockMvcResultMatchers.status().isOk())

@@ -29,12 +29,28 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<GenericResponse<List<AdminUserSummaryResponse>>> getAllUserSummaries() {
-        logger.info("Received request to get all user summaries for admin view.");
-        List<AdminUserSummaryResponse> userSummaries = adminService.getAllUserSummaries();
+    public ResponseEntity<GenericResponse<List<AdminUserSummaryResponse>>> getAllUserSummaries(@RequestParam(defaultValue = "0") int page,
+                                                                                              @RequestParam(defaultValue = "10") int size) {
+        logger.info("Received request to get paginated user summaries for admin view. Page: {}, Size: {}", page, size);
+        List<AdminUserSummaryResponse> userSummaries = adminService.getAllUserSummaries(page, size);
         logger.info("Successfully fetched {} user summaries.", userSummaries.size());
         GenericResponse<List<AdminUserSummaryResponse>> response = new GenericResponse<>("User summaries fetched successfully.", userSummaries);
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<GenericResponse<String>> deleteUser(@PathVariable UUID userId) {
+        if (userId == null) {
+            logger.error("User ID is null in delete request.");
+            return ResponseEntity.badRequest().body(new GenericResponse<>("User ID cannot be Empty", null));
+        }
+        logger.info("Delete user request received for userId: {}", userId);
+        String message = adminService.deleteUser(userId);
+        logger.info("User deletion completed for userId: {}", userId);
+
+        GenericResponse<String> genericResponse = new GenericResponse<>(message, null);
+
+        return ResponseEntity.ok(genericResponse);
     }
 
     @GetMapping("/categories")

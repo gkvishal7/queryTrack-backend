@@ -1,14 +1,16 @@
 package com.vishal.queryTrack.repo;
 
-import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.vishal.queryTrack.models.Query;
 import com.vishal.queryTrack.models.User;
 
 public interface QueryRepo extends JpaRepository<Query, UUID>  {
-    List<Query> findByUser(User user);
+    Page<Query> findByUser(User user, Pageable pageable);
     long countByUser(User user);
+    Page<Query> findAll(Pageable pageable);
 }

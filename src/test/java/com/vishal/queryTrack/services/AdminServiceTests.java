@@ -17,6 +17,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,16 +70,20 @@ public class AdminServiceTests {
 
     @Test
     void getAllUserSummaries_returnsListOfSummaries() {
-        when(userRepo.findByRole(UserRole.USER)).thenReturn(Arrays.asList(user));
-        when(queryRepo.countByUser(user)).thenReturn(5L);
+        int page = 0, size = 10;
+        Pageable pageable = PageRequest.of(page, size);
+        Page<User> userpage = new org.springframework.data.domain.PageImpl<>(Arrays.asList(user), pageable, 1);
+ 
+        when(userRepo.findByRole(UserRole.USER, pageable)).thenReturn(userpage);
+        when(queryRepo.countByUser(any(User.class))).thenReturn(5L);
 
-        List<AdminUserSummaryResponse> result = adminService.getAllUserSummaries();
+        List<AdminUserSummaryResponse> result = adminService.getAllUserSummaries(page, size);
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals("test@example.com", result.get(0).getEmailId());
         assertEquals(5L, result.get(0).getNumberOfQueries());
-        verify(userRepo, times(1)).findByRole(UserRole.USER);
+        verify(userRepo, times(1)).findByRole(UserRole.USER, pageable);
         verify(queryRepo, times(1)).countByUser(user);
     }
 

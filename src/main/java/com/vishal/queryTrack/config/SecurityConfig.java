@@ -47,7 +47,7 @@ public class SecurityConfig {
         var security =  http
                 .csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/v1/public/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 // .formLogin(customizer -> customizer.disable())
