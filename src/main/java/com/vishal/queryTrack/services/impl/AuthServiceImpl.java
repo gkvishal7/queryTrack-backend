@@ -100,12 +100,8 @@ public class AuthServiceImpl implements AuthService {
 
         User user = existingRefreshToken.getUser();
         String newAccessToken = jwtService.generateAccessToken(user.getEmailId(), user.getId(), user.getRole().name());
-        String newRefreshToken = jwtService.generateRefreshToken(user.getEmailId(), user.getId(), user.getRole().name());
 
-        refreshTokenService.deleteRefreshToken(existingRefreshToken.getToken());
-        refreshTokenService.createRefreshToken(user, newRefreshToken);
-
-        return UserMapper.toAuthResponse(user, newAccessToken, newRefreshToken);
+        return UserMapper.toAuthResponse(user, newAccessToken, refreshToken.getToken());
     }
 
     @Override
