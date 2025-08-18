@@ -4,15 +4,39 @@ import com.vishal.queryTrack.dto.request.RegisterRequest;
 import com.vishal.queryTrack.dto.request.UserDetailsRequest;
 import com.vishal.queryTrack.dto.response.AdminUserSummaryResponse;
 import com.vishal.queryTrack.dto.response.AuthResponse;
+import com.vishal.queryTrack.dto.response.QueryStats;
 import com.vishal.queryTrack.dto.response.UserDetailsResponse;
+import com.vishal.queryTrack.models.Query;
 import com.vishal.queryTrack.models.User;
+import com.vishal.queryTrack.models.enums.QueryStatus;
 import com.vishal.queryTrack.models.enums.UserRole;
+
+import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 public class UserMapper {
 
     public static UserDetailsResponse toUserDetailsResponse(User user) {
+         List<Query> queries = user.getQueries();
+
+        long openCount = queries.stream()
+                .filter(q -> q.getStatus() == QueryStatus.OPEN)
+                .count();
+
+        long inProgressCount = queries.stream()
+                .filter(q -> q.getStatus() == QueryStatus.IN_PROGRESS)
+                .count();
+
+        long resolvedCount = queries.stream()
+                .filter(q -> q.getStatus() == QueryStatus.RESOLVED)
+                .count();
+
+        QueryStats stats = new QueryStats();
+        stats.setOpenQueriesCount(openCount);
+        stats.setInProgressQueriesCount(inProgressCount);
+        stats.setResolvedQueriesCount(resolvedCount);
+
         return UserDetailsResponse.builder()
                 .id(user.getId())
                 .username(user.getUsername())
@@ -20,6 +44,7 @@ public class UserMapper {
                 .department(user.getDepartment())
                 .phoneNumber(user.getPhoneNumber())
                 .role(user.getRole())
+                .queryStats(stats)
                 .build();
     }
 

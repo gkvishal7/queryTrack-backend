@@ -127,7 +127,7 @@ public class QueryServiceTests {
     @Test
     void addQuery_success() {
         when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
-        when(categoryRepo.findByName(queryRequest.getCategory())).thenReturn(Optional.of(category));
+        when(categoryRepo.findByName(queryRequest.getCategoryName())).thenReturn(Optional.of(category));
         when(queryRepo.save(any(Query.class))).thenReturn(query);
 
         QueryResponse result = queryService.addQuery(queryRequest, user.getId());
@@ -135,7 +135,7 @@ public class QueryServiceTests {
         assertNotNull(result);
         assertEquals("Test Query", result.getTitle());
         verify(userRepo, times(1)).findById(user.getId());
-        verify(categoryRepo, times(1)).findByName(queryRequest.getCategory());
+        verify(categoryRepo, times(1)).findByName(queryRequest.getCategoryName());
         verify(queryRepo, times(1)).save(any(Query.class));
     }
 
@@ -164,7 +164,7 @@ public class QueryServiceTests {
     void updateQuery_success() {
         when(queryRepo.findById(query.getId())).thenReturn(Optional.of(query));
         when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
-        when(categoryRepo.findByName(queryRequest.getCategory())).thenReturn(Optional.of(category));
+        when(categoryRepo.findByName(queryRequest.getCategoryName())).thenReturn(Optional.of(category));
         when(queryRepo.save(any(Query.class))).thenAnswer(i -> i.getArguments()[0]);
 
         QueryResponse result = queryService.updateQuery(queryRequest, query.getId(), user.getId());
@@ -176,7 +176,7 @@ public class QueryServiceTests {
         assertEquals(Priority.LOW, result.getPriority());
         verify(queryRepo, times(1)).findById(query.getId());
         verify(userRepo, times(1)).findById(user.getId());
-        verify(categoryRepo, times(1)).findByName(queryRequest.getCategory());
+        verify(categoryRepo, times(1)).findByName(queryRequest.getCategoryName());
         verify(queryRepo, times(1)).save(any(Query.class));
     }
 

@@ -2,6 +2,8 @@ package com.vishal.queryTrack.controllers;
 
 import com.vishal.queryTrack.dto.GenericResponse;
 import com.vishal.queryTrack.dto.request.CategoryRequest;
+import com.vishal.queryTrack.dto.response.AdminQueryResponse;
+import com.vishal.queryTrack.dto.response.AdminQuerySummaryResponse;
 import com.vishal.queryTrack.dto.response.AdminUserSummaryResponse;
 import com.vishal.queryTrack.dto.response.CategoryResponse;
 import com.vishal.queryTrack.services.AdminService;
@@ -35,6 +37,25 @@ public class AdminController {
         List<AdminUserSummaryResponse> userSummaries = adminService.getAllUserSummaries(page, size);
         logger.info("Successfully fetched {} user summaries.", userSummaries.size());
         GenericResponse<List<AdminUserSummaryResponse>> response = new GenericResponse<>("User summaries fetched successfully.", userSummaries);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/queries")
+    public ResponseEntity<GenericResponse<List<AdminQuerySummaryResponse>>> getAllQuerySummaries(@RequestParam(defaultValue = "0") int page,
+                                                                                              @RequestParam(defaultValue = "3") int size) {
+        logger.info("Received request to get paginated user summaries for admin view. Page: {}, Size: {}", page, size);
+        List<AdminQuerySummaryResponse> userSummaries = adminService.getAllQuerySummaries(page, size);
+        logger.info("Successfully fetched {} query summaries.", userSummaries.size());
+        GenericResponse<List<AdminQuerySummaryResponse>> response = new GenericResponse<>("Query summaries fetched successfully.", userSummaries);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/queries/{queryId}")
+    public ResponseEntity<GenericResponse<AdminQueryResponse>> getQueryById(@PathVariable UUID queryId) {
+        logger.info("Received request to get query by ID: {}", queryId);
+        AdminQueryResponse queryResponse = adminService.getQueryById(queryId);
+        logger.info("Successfully fetched query with ID: {}", queryId);
+        GenericResponse<AdminQueryResponse> response = new GenericResponse<>("Query fetched successfully.", queryResponse);
         return ResponseEntity.ok(response);
     }
 

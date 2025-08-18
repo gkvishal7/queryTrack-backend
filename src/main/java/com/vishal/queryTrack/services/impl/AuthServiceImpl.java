@@ -81,10 +81,10 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public String logout(RefreshToken refreshToken) {
-        logger.info("Processing logout for refresh token: {}", refreshToken.getToken());
-        refreshTokenService.deleteRefreshToken(refreshToken.getToken());
-        logger.info("Logout successful for refresh token: {}", refreshToken.getToken());
+    public String logout(String refreshToken) {
+        logger.info("Processing logout for refresh token: {}", refreshToken);
+        refreshTokenService.deleteRefreshToken(refreshToken);
+        logger.info("Logout successful for refresh token: {}", refreshToken);
         return "Logout successful";
     }
 

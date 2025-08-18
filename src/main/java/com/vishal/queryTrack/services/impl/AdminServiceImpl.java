@@ -1,12 +1,16 @@
 package com.vishal.queryTrack.services.impl;
 
 import com.vishal.queryTrack.dto.request.CategoryRequest;
+import com.vishal.queryTrack.dto.response.AdminQueryResponse;
+import com.vishal.queryTrack.dto.response.AdminQuerySummaryResponse;
 import com.vishal.queryTrack.dto.response.AdminUserSummaryResponse;
 import com.vishal.queryTrack.dto.response.CategoryResponse;
 import com.vishal.queryTrack.exceptions.AuthException;
 import com.vishal.queryTrack.mapper.CategoryMapper;
+import com.vishal.queryTrack.mapper.QueryMapper;
 import com.vishal.queryTrack.mapper.UserMapper;
 import com.vishal.queryTrack.models.Category;
+import com.vishal.queryTrack.models.Query;
 import com.vishal.queryTrack.models.User;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.repo.CategoryRepo;
@@ -18,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -55,6 +60,31 @@ public class AdminServiceImpl implements AdminService {
                     return UserMapper.toAdminUserSummaryResponse(user, numberOfQueries);
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<AdminQuerySummaryResponse> getAllQuerySummaries(int page, int size){
+        logger.info("Fetching paginated query summaries for admin view. Page: {}, Size: {}", page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "queryIssueDate"));
+        Page<Query> queryPage = queryRepo.findAll(pageable);
+
+        List<AdminQuerySummaryResponse> queries = queryPage.getContent().stream()
+                        .map(QueryMapper:: toQuerySummaryAdminResponse)
+                        .collect(Collectors.toList());
+ 
+        return queries;
+    }
+
+    @Override
+    public AdminQueryResponse getQueryById(UUID queryId){
+        logger.info("Fetching query by ID: {}", queryId);
+        Query query = queryRepo.findById(queryId)
+                .orElseThrow(() -> {
+                    logger.warn("Query not found with ID: {}", queryId);
+                    return new IllegalArgumentException("Query not found");
+                });
+        logger.info("Successfully fetched query with ID: {}", queryId);
+        return QueryMapper.toAdminQueryResponse(query);
     }
 
     @Override

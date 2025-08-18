@@ -3,6 +3,7 @@ package com.vishal.queryTrack.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vishal.queryTrack.dto.request.PasswordUpdateRequest;
 import com.vishal.queryTrack.dto.request.UserDetailsRequest;
+import com.vishal.queryTrack.dto.response.QueryStats;
 import com.vishal.queryTrack.dto.response.UserDetailsResponse;
 import com.vishal.queryTrack.models.enums.Department;
 import com.vishal.queryTrack.models.enums.UserRole;
@@ -26,7 +27,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import java.util.Collections;
 import java.util.UUID;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -65,7 +65,7 @@ public class UserControllerTests {
     void setUp() {
         UUID userId = UUID.randomUUID();
         userDetailsRequest = new UserDetailsRequest("updatedUser", "updated@example.com","0987654321", Department.ENGINEERING );
-        userDetailsResponse = new UserDetailsResponse(userId, "updatedUser", "updated@example.com", "0987654321", Department.ENGINEERING, UserRole.USER, Collections.emptyList());
+        userDetailsResponse = new UserDetailsResponse(userId, "updatedUser", "updated@example.com", "0987654321", Department.ENGINEERING, UserRole.USER, new QueryStats(5, 3, 2));
         passwordUpdateRequest = new PasswordUpdateRequest("oldPassword", "newPassword");
         User user = new User();
         user.setId(userId);
@@ -80,7 +80,7 @@ public class UserControllerTests {
         Mockito.when(userService.getUserDetailsById(Mockito.any(UUID.class)))
                 .thenReturn(userDetailsResponse);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/user").with(user(currentUser)))
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/profile").with(user(currentUser)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("User details fetched successfully."))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.emailId").value("updated@example.com"));
@@ -91,7 +91,7 @@ public class UserControllerTests {
         Mockito.when(userService.updateUserDetails(Mockito.eq(currentUser.getId()), Mockito.any(UserDetailsRequest.class)))
                 .thenReturn(userDetailsResponse);
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/user")
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/profile")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(userDetailsRequest))
                         .with(user(currentUser)))
@@ -104,7 +104,7 @@ public class UserControllerTests {
     void updateMyPassword_success() throws Exception {
         Mockito.doNothing().when(userService).updatePassword(Mockito.eq(currentUser.getId()), Mockito.any(PasswordUpdateRequest.class));
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/user/password")
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/profile/password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(passwordUpdateRequest))
                         .with(user(currentUser)))

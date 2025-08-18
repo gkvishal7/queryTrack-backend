@@ -141,7 +141,7 @@ public class AuthControllerTests {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setToken("validRefreshToken");
 
-        Mockito.when(authService.logout(Mockito.any(RefreshToken.class)))
+        Mockito.when(authService.logout(Mockito.any(String.class)))
             .thenReturn("Logout successful");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -154,7 +154,7 @@ public class AuthControllerTests {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setToken("");
 
-        Mockito.when(authService.logout(Mockito.any(RefreshToken.class)))
+        Mockito.when(authService.logout(Mockito.any(String.class)))
             .thenThrow(new AuthException.InvalidRefreshTokenException("Refresh token is required"));
 
         mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))

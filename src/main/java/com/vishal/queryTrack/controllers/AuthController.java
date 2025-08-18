@@ -46,7 +46,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<GenericResponse<String>> logout(@RequestBody RefreshToken refreshToken) {
+    public ResponseEntity<GenericResponse<String>> logout(@RequestBody String refreshToken) {
         logger.info("Logout request received");
         String message = authService.logout(refreshToken);
         logger.info("Logout successful");

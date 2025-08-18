@@ -53,14 +53,6 @@ public class QueryServiceImpl implements QueryService {
                     return new UsernameNotFoundException("User not found for ID: " + userId);
                 });
         logger.debug("Fetching queries for user: {}", user.getEmailId());
-        
-                            
-        if(user.getRole().equals(UserRole.ADMIN)) {
-            logger.info("Admin user detected, fetching all queries.");
-            return queryRepo.findAll(pageable).getContent().stream()
-                    .map(QueryMapper::toQuerySummaryResponse)
-                    .collect(Collectors.toList());
-        }
             
         Page<Query> queryPage =  queryRepo.findByUser(user, pageable);
         List<QuerySummaryResponse> queries = queryPage.getContent().stream()
@@ -106,9 +98,9 @@ public class QueryServiceImpl implements QueryService {
                     return new UsernameNotFoundException("User not found");
                 });
 
-        Category category = categoryRepo.findByName(request.getCategory())
+        Category category = categoryRepo.findByName(request.getCategoryName())
                 .orElseThrow(() -> {
-                    logger.warn("Category not found: {}", request.getCategory());
+                    logger.warn("Category not found: {}", request.getCategoryName());
                     return new IllegalArgumentException("Category not found");
                 });
 
@@ -153,10 +145,10 @@ public class QueryServiceImpl implements QueryService {
             query.setStatus(QueryStatus.valueOf(request.getStatus().toUpperCase()));
         }
     
-        logger.debug("Updating query category from '{}' to '{}' for query ID: {}", query.getCategory(), request.getCategory(), queryId);
-        Category category = categoryRepo.findByName(request.getCategory())
+        logger.debug("Updating query category from '{}' to '{}' for query ID: {}", query.getCategory(), request.getCategoryName(), queryId);
+        Category category = categoryRepo.findByName(request.getCategoryName())
                 .orElseThrow(() -> {
-                    logger.warn("Category not found: {}", request.getCategory());
+                    logger.warn("Category not found: {}", request.getCategoryName());
                     return new IllegalArgumentException("Category not found");
                 });
         query.setCategory(category);

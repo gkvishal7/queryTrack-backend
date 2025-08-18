@@ -1,6 +1,5 @@
 package com.vishal.queryTrack.dto.response;
 
-import java.util.List;
 import java.util.UUID;
 
 import com.vishal.queryTrack.models.enums.Department;
@@ -37,6 +36,6 @@ public class UserDetailsResponse {
 
     private UserRole role;
 
-    private List<QueryResponse> queries;
+    private QueryStats queryStats;
 
 }

@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/user")
+@RequestMapping("/api/v1/profile")
 public class UserController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserController.class);

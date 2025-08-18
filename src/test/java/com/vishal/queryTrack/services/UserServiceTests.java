@@ -17,10 +17,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,7 +48,7 @@ public class UserServiceTests {
         user.setId(UUID.randomUUID());
         user.setEmailId("test@example.com");
         user.setPassword("encodedPassword");
-
+        user.setQueries(new ArrayList<>());
         userDetailsRequest = new UserDetailsRequest("Test User", "test@example.com", "1234567890", Department.IT_SUPPORT);
         passwordUpdateRequest = new PasswordUpdateRequest("oldPassword", "newPassword");
     }
@@ -53,7 +56,6 @@ public class UserServiceTests {
     @Test
     void getUserDetailsById_success() {
         when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
-
         UserDetailsResponse result = userService.getUserDetailsById(user.getId());
 
         assertNotNull(result);
@@ -65,7 +67,6 @@ public class UserServiceTests {
     void updateUserDetails_success() {
         when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
         when(userRepo.save(any(User.class))).thenReturn(user);
-
         UserDetailsResponse result = userService.updateUserDetails(user.getId(), userDetailsRequest);
 
         assertNotNull(result);

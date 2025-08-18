@@ -2,6 +2,7 @@ package com.vishal.queryTrack.mapper;
 
 import com.vishal.queryTrack.dto.request.QueryRequest;
 import com.vishal.queryTrack.dto.response.QueryResponse;
+import com.vishal.queryTrack.dto.response.AdminQueryResponse;
 import com.vishal.queryTrack.dto.response.AdminQuerySummaryResponse;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
 import com.vishal.queryTrack.models.Category;
@@ -27,6 +28,20 @@ public class QueryMapper {
                 .build();
     }
 
+    public static AdminQueryResponse toAdminQueryResponse(Query query) {
+        return AdminQueryResponse.builder()
+                .queryId(query.getId())
+                .title(query.getTitle())
+                .description(query.getDescription())
+                .status(query.getStatus())
+                .categoryName(query.getCategory().getName())
+                .priority(query.getPriority())
+                .dateTime(query.getQueryIssueDate())
+                .username(query.getUser().getUsername())
+                .department(query.getUser().getDepartment())
+                .build();
+    }
+
     public static QuerySummaryResponse toQuerySummaryResponse(Query query) {
         return QuerySummaryResponse.builder()
                 .queryId(query.getId())
@@ -48,6 +63,8 @@ public class QueryMapper {
                 .priority(query.getPriority())
                 .dateTime(query.getQueryIssueDate())
                 .emailId(query.getUser().getEmailId())
+                .username(query.getUser().getUsername())
+                .department(query.getUser().getDepartment().name())
                 .build();
     }
 

@@ -25,4 +25,6 @@ public class AdminQuerySummaryResponse {
     private Priority priority;
     private LocalDateTime dateTime;
     private String emailId;
+    private String username;
+    private String department;
 }

@@ -167,7 +167,7 @@ public class AuthServiceTests
 
         Mockito.doNothing().when(refreshTokenService).deleteRefreshToken(Mockito.anyString());
 
-        String response = authenticationServiceImpl.logout(refreshToken);
+        String response = authenticationServiceImpl.logout(refreshToken.getToken());
 
         assertEquals("Logout successful", response);
         Mockito.verify(refreshTokenService, Mockito.times(1)).deleteRefreshToken(Mockito.anyString());

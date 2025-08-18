@@ -10,7 +10,7 @@ import com.vishal.queryTrack.models.RefreshToken;
 public interface AuthService {
     AuthResponse register(RegisterRequest request);
     AuthResponse login(LoginRequest request);
-    String logout(RefreshToken refreshToken);
+    String logout(String refreshToken);
     AuthResponse refresh(RefreshToken refreshToken);
     String deleteUser(UUID id);
 }
