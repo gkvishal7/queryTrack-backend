@@ -99,8 +99,12 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public List<CategoryResponse> getAllCategories() {
         logger.info("Attempting to fetch all categories.");
-        List<CategoryResponse> categories = categoryRepo.findAll().stream()
-                .map(CategoryMapper::toCategoryResponse)
+        List<CategoryResponse> categories = categoryRepo.findAll()
+                .stream()
+                .map(category -> {
+                    long queryCount = queryRepo.countByCategory(category);
+                    return CategoryMapper.toCategoryResponse(category, queryCount); 
+                })
                 .collect(Collectors.toList());
         logger.info("Successfully fetched {} categories.", categories.size());
         return categories;
@@ -115,7 +119,7 @@ public class AdminServiceImpl implements AdminService {
                     return new IllegalArgumentException("Category not found");
                 });
         logger.info("Successfully fetched category with ID: {}", id);
-        return CategoryMapper.toCategoryResponse(category);
+        return CategoryMapper.toCategoryResponse(category, queryRepo.countByCategory(category));
     }
 
     @Override
@@ -128,7 +132,7 @@ public class AdminServiceImpl implements AdminService {
         Category category = CategoryMapper.toCategory(request);
         Category savedCategory = categoryRepo.save(category);
         logger.info("Successfully added category with ID: {}", savedCategory.getId());
-        return CategoryMapper.toCategoryResponse(savedCategory);
+        return CategoryMapper.toCategoryResponse(savedCategory, 0);
     }
 
     @Override
@@ -150,7 +154,7 @@ public class AdminServiceImpl implements AdminService {
         CategoryMapper.updateCategoryFromRequest(request, category);
         Category updatedCategory = categoryRepo.save(category);
         logger.info("Successfully updated category with ID: {}", updatedCategory.getId());
-        return CategoryMapper.toCategoryResponse(updatedCategory);
+        return CategoryMapper.toCategoryResponse(updatedCategory, queryRepo.countByCategory(updatedCategory));
     }
 
     @Override

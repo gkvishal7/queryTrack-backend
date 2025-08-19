@@ -6,12 +6,13 @@ import com.vishal.queryTrack.models.Category;
 
 public class CategoryMapper {
 
-    public static CategoryResponse toCategoryResponse(Category category) {
+    public static CategoryResponse toCategoryResponse(Category category, long queryCount) {
         return CategoryResponse.builder()
                 .id(category.getId())
                 .categoryName(category.getName())
                 .categoryIcon(category.getIcon())
                 .categoryDescription(category.getDescription())
+                .queryCount(queryCount)
                 .build();
     }
 

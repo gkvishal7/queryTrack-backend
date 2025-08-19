@@ -70,7 +70,7 @@ public class AdminControllerTests {
     @BeforeEach
     void setUp() {
         categoryRequest = new CategoryRequest("Test Category", "test-icon", "test-description");
-        categoryResponse = new CategoryResponse(UUID.randomUUID(), "Test Category", "test-icon", "test-description");
+        categoryResponse = new CategoryResponse(UUID.randomUUID(), "Test Category", "test-icon", "test-description", 1);
 
         User admin = new User();
         admin.setId(UUID.randomUUID());
@@ -89,7 +89,7 @@ public class AdminControllerTests {
 
     @Test
     void getAllCategories_success_asAdmin() throws Exception {
-        List<CategoryResponse> categories = Arrays.asList(categoryResponse, new CategoryResponse(UUID.randomUUID(), "Another Category", "another-icon", "another-description"));
+        List<CategoryResponse> categories = Arrays.asList(categoryResponse, new CategoryResponse(UUID.randomUUID(), "Another Category", "another-icon", "another-description", 1));
         Mockito.when(adminService.getAllCategories()).thenReturn(categories);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/admin/categories").with(user(adminUser)))
@@ -214,7 +214,7 @@ public class AdminControllerTests {
     @Test
     void updateCategory_success_asAdmin() throws Exception {
         CategoryRequest updatedRequest = new CategoryRequest("Updated Category", "updated-icon", "updated-description");
-        CategoryResponse updatedResponse = new CategoryResponse(categoryResponse.getId(), "Updated Category", "updated-icon", "updated-description");
+        CategoryResponse updatedResponse = new CategoryResponse(categoryResponse.getId(), "Updated Category", "updated-icon", "updated-description", 1);
         Mockito.when(adminService.updateCategory(Mockito.eq(categoryResponse.getId()), Mockito.any(CategoryRequest.class)))
                 .thenReturn(updatedResponse);
 

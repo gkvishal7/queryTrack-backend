@@ -90,12 +90,14 @@ public class AdminServiceTests {
     @Test
     void getAllCategories_returnsListOfCategories() {
         when(categoryRepo.findAll()).thenReturn(Arrays.asList(category));
+        when(queryRepo.countByCategory(any(Category.class))).thenReturn(5L);
 
         List<CategoryResponse> result = adminService.getAllCategories();
 
         assertNotNull(result);
         assertEquals(1, result.size());
         assertEquals("Test Category", result.get(0).getCategoryName());
+        assertEquals(5L, result.get(0).getQueryCount());
         verify(categoryRepo, times(1)).findAll();
     }
 

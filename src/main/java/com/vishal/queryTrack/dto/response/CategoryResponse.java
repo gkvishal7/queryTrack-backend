@@ -18,4 +18,5 @@ public class CategoryResponse {
     private String categoryName;
     private String categoryIcon;
     private String categoryDescription;
+    private long queryCount;
 }
