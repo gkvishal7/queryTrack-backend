@@ -8,6 +8,9 @@ on:
 jobs:
   build_and_test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
     - name: Checkout repository
@@ -19,31 +22,8 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Build and run tests with Maven
-      run: ./mvnw clean install
-
-    - name: Upload JAR
-      uses: actions/upload-artifact@v4
-      with:
-        name: app-jar
-        path: target/queryTrack-0.0.1-SNAPSHOT.jar
-
-  build_and_push_image:
-    needs: build_and_test
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v3
-
-    - name: Download JAR
-      uses: actions/download-artifact@v4
-      with:
-        name: app-jar
-        path: target/
+    - name: Run Tests and Package JAR with Maven
+      run: ./mvnw clean package
 
     - name: Log in to GitHub Container Registry
       uses: docker/login-action@v2
@@ -60,7 +40,7 @@ jobs:
         tags: ghcr.io/${{ github.repository_owner }}/querytrack-backend:${{ github.sha }}
 
   deploy:
-    needs: build_and_push_image
+    needs: build_and_test
     runs-on: ubuntu-latest
     environment: Prod
 
