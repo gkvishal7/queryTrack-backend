@@ -2,6 +2,7 @@ package com.vishal.queryTrack.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vishal.queryTrack.dto.request.LoginRequest;
+import com.vishal.queryTrack.dto.request.LogoutRequest;
 import com.vishal.queryTrack.dto.request.RegisterRequest;
 import com.vishal.queryTrack.dto.response.AuthResponse;
 import com.vishal.queryTrack.models.enums.Department;
@@ -48,6 +49,7 @@ public class AuthControllerTests {
 
     private RegisterRequest registerRequest;
     private LoginRequest loginRequest;
+    private LogoutRequest logoutRequest;
 
     private final AuthResponse authResponse = AuthResponse.builder()
         .accessToken("accessToken")
@@ -74,6 +76,7 @@ public class AuthControllerTests {
     void setup() {
         loginRequest = new LoginRequest("user@gmail.com", "password@user");
         registerRequest = new RegisterRequest("user", "user@gmail.com", Department.ENGINEERING ,  "1234567890", "password@user");
+        logoutRequest = new LogoutRequest("validRefreshToken");
     }
 
     @Test
@@ -138,26 +141,26 @@ public class AuthControllerTests {
 
     @Test
     void logoutTest_success() throws Exception {
-        RefreshToken refreshToken = new RefreshToken();
-        refreshToken.setToken("validRefreshToken");
+        String jsonLogoutRequest = objectMapper.writeValueAsString(logoutRequest);
 
         Mockito.when(authService.logout(Mockito.any(String.class)))
             .thenReturn("Logout successful");
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/public/logout").content(jsonLogoutRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isOk())
             .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Logout successful"));
     }
 
     @Test
     void logoutTest_emptyToken() throws Exception {
-        RefreshToken refreshToken = new RefreshToken();
-        refreshToken.setToken("");
+
+        LogoutRequest emptyTokenRequest = new LogoutRequest("");
+        String jsonLogoutRequest = objectMapper.writeValueAsString(emptyTokenRequest);
 
         Mockito.when(authService.logout(Mockito.any(String.class)))
             .thenThrow(new AuthException.InvalidRefreshTokenException("Refresh token is required"));
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/public/logout").content(objectMapper.writeValueAsString(refreshToken)).contentType(MediaType.APPLICATION_JSON_VALUE))
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/public/logout").content(jsonLogoutRequest).contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Refresh token is required"));
     }

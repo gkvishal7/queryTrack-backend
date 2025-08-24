@@ -41,12 +41,12 @@ public class AdminController {
     }
 
     @GetMapping("/queries")
-    public ResponseEntity<GenericResponse<List<AdminQuerySummaryResponse>>> getAllQuerySummaries(@RequestParam(defaultValue = "0") int page,
+    public ResponseEntity<GenericResponse<AdminQuerySummaryResponse>> getAllQuerySummaries(@RequestParam(defaultValue = "0") int page,
                                                                                               @RequestParam(defaultValue = "3") int size) {
         logger.info("Received request to get paginated user summaries for admin view. Page: {}, Size: {}", page, size);
-        List<AdminQuerySummaryResponse> userSummaries = adminService.getAllQuerySummaries(page, size);
-        logger.info("Successfully fetched {} query summaries.", userSummaries.size());
-        GenericResponse<List<AdminQuerySummaryResponse>> response = new GenericResponse<>("Query summaries fetched successfully.", userSummaries);
+        AdminQuerySummaryResponse querySummaries = adminService.getAllQuerySummaries(page, size);
+        logger.info("Successfully fetched {} query summaries.", querySummaries.getQueries().size());
+        GenericResponse<AdminQuerySummaryResponse> response = new GenericResponse<>("Query summaries fetched successfully.", querySummaries);
         return ResponseEntity.ok(response);
     }
 

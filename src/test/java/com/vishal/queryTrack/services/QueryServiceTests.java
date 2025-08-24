@@ -1,6 +1,7 @@
 package com.vishal.queryTrack.services;
 
 import com.vishal.queryTrack.dto.request.QueryRequest;
+import com.vishal.queryTrack.dto.response.CategoryResponse;
 import com.vishal.queryTrack.dto.response.QueryResponse;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
 import com.vishal.queryTrack.models.Category;
@@ -36,6 +37,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -68,6 +70,8 @@ public class QueryServiceTests {
         category = new Category();
         category.setId(UUID.randomUUID());
         category.setName("Software");
+        category.setIcon("📋");
+        category.setDescription("Software related issues");
 
         query = new Query();
         query.setId(UUID.randomUUID());
@@ -86,21 +90,38 @@ public class QueryServiceTests {
     void getQueries_shouldReturnListOfQuerySummaries() {
 
         Mockito.when(userRepo.findById(user.getId())).thenReturn(Optional.of(user));
+        Mockito.when(queryRepo.countByStatusAndUser(any(QueryStatus.class), eq(user))).thenReturn(5L);
         int page = 0, size = 10;
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "queryIssueDate"));
         Page<Query> queryPage = new PageImpl<>(List.of(query, query, query));
         Mockito.when(queryRepo.findByUser(user, pageable)).thenReturn(queryPage);
 
         // Act
-        List<QuerySummaryResponse> result = queryService.getQueries(page, size, user.getId());
+        QuerySummaryResponse result = queryService.getQueries(page, size, user.getId());
 
         // Assert
         assertNotNull(result);
-        assertEquals(3, result.size());
+        assertEquals(3, result.getQueries().size());
         Mockito.verify(queryRepo).findByUser(user, pageable);
-        assertEquals("Test Query", result.get(0).getTitle());
+        assertEquals("Test Query", result.getQueries().get(0).getTitle());
+        assertEquals(result.getQueryStats().getOpenQueries(), 5);
         verify(queryRepo, atMostOnce()).findAll(pageable);
 
+    }
+
+    @Test
+    void getQueries_shouldReturnListOfQueryCategories() {
+
+        Mockito.when(categoryRepo.findAll(Sort.by(Sort.Direction.ASC, "name"))).thenReturn(List.of(category));
+
+        // Act
+        List<CategoryResponse> result = queryService.getCategories();
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("Software", result.get(0).getCategoryName());
+        verify(categoryRepo, atMostOnce()).findAll(Sort.by(Sort.Direction.ASC, "name"));
     }
 
     @Test

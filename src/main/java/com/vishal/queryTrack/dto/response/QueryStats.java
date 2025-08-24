@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 public class QueryStats {
     
-    private long openQueriesCount;
-    private long inProgressQueriesCount;
-    private long resolvedQueriesCount;
+    private long openQueries;
+    private long inProgressQueries;
+    private long resolvedQueries;
 }

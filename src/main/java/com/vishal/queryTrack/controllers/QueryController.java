@@ -2,6 +2,7 @@ package com.vishal.queryTrack.controllers;
 
 import com.vishal.queryTrack.dto.GenericResponse;
 import com.vishal.queryTrack.dto.request.QueryRequest;
+import com.vishal.queryTrack.dto.response.CategoryResponse;
 import com.vishal.queryTrack.dto.response.QueryResponse;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
 import com.vishal.queryTrack.security.UserPrincipal;
@@ -29,12 +30,21 @@ public class QueryController {
     }
 
     @GetMapping
-    public ResponseEntity<GenericResponse<List<QuerySummaryResponse>>> getQueries(@RequestParam(defaultValue = "0") int page,
+    public ResponseEntity<GenericResponse<QuerySummaryResponse >> getQueries(@RequestParam(defaultValue = "0") int page,
                                                                                   @RequestParam(defaultValue = "3") int size, @AuthenticationPrincipal UserPrincipal currentUser) {
         logger.info("Get queries request received with page: {} and size: {}", page, size);
-        List<QuerySummaryResponse> queryList = queryService.getQueries(page, size, currentUser.getId());
+        QuerySummaryResponse  querySummaryResponse = queryService.getQueries(page, size, currentUser.getId());
         logger.info("Queries retrieved successfully");
-        GenericResponse<List<QuerySummaryResponse>> genericResponse = new GenericResponse<>("Queries retrieved successfully", queryList);
+        GenericResponse<QuerySummaryResponse> genericResponse = new GenericResponse<>("Queries retrieved successfully", querySummaryResponse);
+        return ResponseEntity.ok(genericResponse);
+    }
+
+    @GetMapping("/categories")
+    public ResponseEntity<GenericResponse<List<CategoryResponse>>> getCategories() {
+        logger.info("Get categories summary request received");
+        var categories = queryService.getCategories();
+        logger.info("Categories summary retrieved successfully with {} categories.", categories.size());
+        GenericResponse<List<CategoryResponse>> genericResponse = new GenericResponse<>("Categories summary retrieved successfully", categories);
         return ResponseEntity.ok(genericResponse);
     }
 

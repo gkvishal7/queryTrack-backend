@@ -2,6 +2,7 @@ package com.vishal.queryTrack.controllers;
 
 import com.vishal.queryTrack.dto.GenericResponse;
 import com.vishal.queryTrack.dto.request.LoginRequest;
+import com.vishal.queryTrack.dto.request.LogoutRequest;
 import com.vishal.queryTrack.dto.request.RegisterRequest;
 import com.vishal.queryTrack.dto.response.AuthResponse;
 import com.vishal.queryTrack.models.RefreshToken;
@@ -46,9 +47,10 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<GenericResponse<String>> logout(@RequestBody String refreshToken) {
+    public ResponseEntity<GenericResponse<String>> logout(@RequestBody LogoutRequest request) {
         logger.info("Logout request received");
-        String message = authService.logout(refreshToken);
+        logger.info("Logging from controller : {}", request.getRefreshToken());
+        String message = authService.logout(request.getRefreshToken());
         logger.info("Logout successful");
 
         GenericResponse<String> genericResponse = new GenericResponse<>(message, null);

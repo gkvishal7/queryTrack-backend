@@ -24,7 +24,7 @@ public class QueryRequest
 
     private String status;
 
-    @NotBlank(message = "Query Category cannot be empty")
+    @NotBlank(message = "Query CategoryName cannot be empty")
     private String categoryName;
 
     @NotBlank(message = "Query Priority cannot be empty")

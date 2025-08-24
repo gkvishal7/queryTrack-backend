@@ -17,6 +17,6 @@ public interface AdminService {
     CategoryResponse updateCategory(UUID id, CategoryRequest request);
     void deleteCategory(UUID id);
     String deleteUser(UUID userId);
-    List<AdminQuerySummaryResponse> getAllQuerySummaries(int page, int size);
+    AdminQuerySummaryResponse getAllQuerySummaries(int page, int size);
     AdminQueryResponse getQueryById(UUID queryId);
 }

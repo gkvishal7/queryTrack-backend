@@ -29,4 +29,13 @@ public class CategoryMapper {
         category.setIcon(request.getIcon());
         category.setDescription(request.getDescription());
     }
+
+    public static CategoryResponse toCategoryResponse(Category category) {
+        return CategoryResponse.builder()
+                .id(category.getId())
+                .categoryName(category.getName())
+                .categoryIcon(category.getIcon())
+                .categoryDescription(category.getDescription())
+                .build();
+    }
 }

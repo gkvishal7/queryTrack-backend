@@ -1,8 +1,12 @@
 package com.vishal.queryTrack.services.impl;
 
 import com.vishal.queryTrack.dto.request.QueryRequest;
+import com.vishal.queryTrack.dto.response.CategoryResponse;
 import com.vishal.queryTrack.dto.response.QueryResponse;
+import com.vishal.queryTrack.dto.response.QueryStats;
+import com.vishal.queryTrack.dto.response.QuerySummary;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
+import com.vishal.queryTrack.mapper.CategoryMapper;
 import com.vishal.queryTrack.mapper.QueryMapper;
 import com.vishal.queryTrack.models.Category;
 import com.vishal.queryTrack.models.Query;
@@ -43,7 +47,7 @@ public class QueryServiceImpl implements QueryService {
     }
 
     @Override
-    public List<QuerySummaryResponse> getQueries(int page, int size, UUID userId) {
+    public QuerySummaryResponse getQueries(int page, int size, UUID userId) {
         logger.info("Attempting to fetch queries with pagination. Page: {}, Size: {}", page, size);
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "queryIssueDate"));
 
@@ -53,13 +57,33 @@ public class QueryServiceImpl implements QueryService {
                     return new UsernameNotFoundException("User not found for ID: " + userId);
                 });
         logger.debug("Fetching queries for user: {}", user.getEmailId());
+
+        long openQueries = queryRepo.countByStatusAndUser(QueryStatus.OPEN, user);
+        long inProgressQueries = queryRepo.countByStatusAndUser(QueryStatus.IN_PROGRESS, user);
+        long closedQueries = queryRepo.countByStatusAndUser(QueryStatus.RESOLVED, user);
             
         Page<Query> queryPage =  queryRepo.findByUser(user, pageable);
-        List<QuerySummaryResponse> queries = queryPage.getContent().stream()
-                        .map(QueryMapper::toQuerySummaryResponse)
+        List<QuerySummary> queries = queryPage.getContent().stream()
+                        .map(QueryMapper::toQuerySummary)
                         .collect(Collectors.toList());
-        logger.info("Successfully fetched {} queries.", queries.size());
-        return queries;
+
+        return QueryMapper.toQuerySummaryResponse(queries, new QueryStats(openQueries, inProgressQueries, closedQueries));
+    }
+
+    @Override
+    public List<CategoryResponse> getCategories() {
+        logger.info("Fetching categories summary with query counts.");
+        List<Category> categories = categoryRepo.findAll(Sort.by(Sort.Direction.ASC, "name"));
+        if (categories.isEmpty()) {
+            logger.warn("No categories found in the database.");
+            return List.of();
+        }
+
+        List<CategoryResponse> categoryResponses = categories.stream()
+                .map(CategoryMapper::toCategoryResponse)
+                .collect(Collectors.toList());
+
+        return categoryResponses;
     }
 
     @Override

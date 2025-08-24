@@ -2,7 +2,10 @@ package com.vishal.queryTrack.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vishal.queryTrack.dto.request.QueryRequest;
+import com.vishal.queryTrack.dto.response.CategoryResponse;
 import com.vishal.queryTrack.dto.response.QueryResponse;
+import com.vishal.queryTrack.dto.response.QueryStats;
+import com.vishal.queryTrack.dto.response.QuerySummary;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
 import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
@@ -28,7 +31,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,6 +54,7 @@ public class QueryControllerTests {
     private QueryResponse queryResponse;
     private QuerySummaryResponse querySummaryResponse;
     private UserPrincipal currentUser;
+    private CategoryResponse categoryResponse;
 
     @TestConfiguration
     static class NoSecurityConfig {
@@ -71,7 +74,9 @@ public class QueryControllerTests {
 
         queryRequest = new QueryRequest("Test Title", "Test Description", "Test Category", Priority.HIGH.name(), QueryStatus.OPEN.name());
         queryResponse = new QueryResponse(queryId, "Test Title", "Test Description", QueryStatus.OPEN, "Test Category", Priority.HIGH, LocalDateTime.now(), "user@example.com");
-        querySummaryResponse = new QuerySummaryResponse(queryId, "Test Title", QueryStatus.OPEN, "Test Category", Priority.HIGH, LocalDateTime.now(), "user@example.com");
+        querySummaryResponse = new QuerySummaryResponse(List.of(new QuerySummary(queryId, "Test Title", QueryStatus.OPEN, "Test Category", Priority.HIGH, LocalDateTime.now(), "user@example.com")), new QueryStats(1, 2, 3));
+
+        categoryResponse = new CategoryResponse(UUID.randomUUID(), "Test Category", "📋",  "Test Description", 0);
 
         User user = new User();
         user.setId(userId);
@@ -84,8 +89,7 @@ public class QueryControllerTests {
     @Test
     void getQueries_success() throws Exception {
         int page = 0, size = 1;
-        List<QuerySummaryResponse> queryList = Arrays.asList(querySummaryResponse);
-        Mockito.when(queryService.getQueries(Mockito.eq(page), Mockito.eq(size), Mockito.eq(currentUser.getId()))).thenReturn(queryList);
+        Mockito.when(queryService.getQueries(Mockito.eq(page), Mockito.eq(size), Mockito.eq(currentUser.getId()))).thenReturn(querySummaryResponse);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/queries")
             .param("page", String.valueOf(page))
@@ -93,7 +97,18 @@ public class QueryControllerTests {
             .with(user(currentUser)))
             .andExpect(MockMvcResultMatchers.status().isOk())
             .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Queries retrieved successfully"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.data[0].title").value("Test Title"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data.queries[0].title").value("Test Title"));
+    }
+
+    @Test
+    void getCategories_success() throws Exception {
+        Mockito.when(queryService.getCategories()).thenReturn(List.of(categoryResponse));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/queries/categories")
+            .with(user(currentUser)))
+            .andExpect(MockMvcResultMatchers.status().isOk())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.message").value("Categories summary retrieved successfully"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.data[0].categoryName").value("Test Category"));
     }
 
     @Test

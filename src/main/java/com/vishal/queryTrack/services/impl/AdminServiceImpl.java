@@ -2,9 +2,11 @@ package com.vishal.queryTrack.services.impl;
 
 import com.vishal.queryTrack.dto.request.CategoryRequest;
 import com.vishal.queryTrack.dto.response.AdminQueryResponse;
+import com.vishal.queryTrack.dto.response.AdminQuerySummary;
 import com.vishal.queryTrack.dto.response.AdminQuerySummaryResponse;
 import com.vishal.queryTrack.dto.response.AdminUserSummaryResponse;
 import com.vishal.queryTrack.dto.response.CategoryResponse;
+import com.vishal.queryTrack.dto.response.QueryStats;
 import com.vishal.queryTrack.exceptions.AuthException;
 import com.vishal.queryTrack.mapper.CategoryMapper;
 import com.vishal.queryTrack.mapper.QueryMapper;
@@ -12,6 +14,7 @@ import com.vishal.queryTrack.mapper.UserMapper;
 import com.vishal.queryTrack.models.Category;
 import com.vishal.queryTrack.models.Query;
 import com.vishal.queryTrack.models.User;
+import com.vishal.queryTrack.models.enums.QueryStatus;
 import com.vishal.queryTrack.models.enums.UserRole;
 import com.vishal.queryTrack.repo.CategoryRepo;
 import com.vishal.queryTrack.repo.QueryRepo;
@@ -63,16 +66,22 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public List<AdminQuerySummaryResponse> getAllQuerySummaries(int page, int size){
+    public AdminQuerySummaryResponse getAllQuerySummaries(int page, int size){
         logger.info("Fetching paginated query summaries for admin view. Page: {}, Size: {}", page, size);
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "queryIssueDate"));
         Page<Query> queryPage = queryRepo.findAll(pageable);
 
-        List<AdminQuerySummaryResponse> queries = queryPage.getContent().stream()
-                        .map(QueryMapper:: toQuerySummaryAdminResponse)
+        long openQueries = queryRepo.countByStatus(QueryStatus.OPEN);
+        long inProgressQueries = queryRepo.countByStatus(QueryStatus.IN_PROGRESS);
+        long closedQueries = queryRepo.countByStatus(QueryStatus.RESOLVED);
+
+        List<AdminQuerySummary> queries = queryPage.getContent().stream()
+                        .map(QueryMapper:: toAdminQuerySummary)
                         .collect(Collectors.toList());
+
+        logger.info("Successfully fetched {} query summaries.", queries.size());
  
-        return queries;
+        return QueryMapper.toAdminQuerySummaryResponse(queries, new QueryStats(openQueries, inProgressQueries, closedQueries));
     }
 
     @Override

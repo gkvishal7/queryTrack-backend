@@ -33,9 +33,9 @@ public class UserMapper {
                 .count();
 
         QueryStats stats = new QueryStats();
-        stats.setOpenQueriesCount(openCount);
-        stats.setInProgressQueriesCount(inProgressCount);
-        stats.setResolvedQueriesCount(resolvedCount);
+        stats.setOpenQueries(openCount);
+        stats.setInProgressQueries(inProgressCount);
+        stats.setResolvedQueries(resolvedCount);
 
         return UserDetailsResponse.builder()
                 .id(user.getId())

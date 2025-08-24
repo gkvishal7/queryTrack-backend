@@ -2,8 +2,11 @@ package com.vishal.queryTrack.mapper;
 
 import com.vishal.queryTrack.dto.request.QueryRequest;
 import com.vishal.queryTrack.dto.response.QueryResponse;
+import com.vishal.queryTrack.dto.response.QueryStats;
 import com.vishal.queryTrack.dto.response.AdminQueryResponse;
+import com.vishal.queryTrack.dto.response.AdminQuerySummary;
 import com.vishal.queryTrack.dto.response.AdminQuerySummaryResponse;
+import com.vishal.queryTrack.dto.response.QuerySummary;
 import com.vishal.queryTrack.dto.response.QuerySummaryResponse;
 import com.vishal.queryTrack.models.Category;
 import com.vishal.queryTrack.models.Query;
@@ -12,6 +15,7 @@ import com.vishal.queryTrack.models.enums.Priority;
 import com.vishal.queryTrack.models.enums.QueryStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class QueryMapper {
 
@@ -42,8 +46,8 @@ public class QueryMapper {
                 .build();
     }
 
-    public static QuerySummaryResponse toQuerySummaryResponse(Query query) {
-        return QuerySummaryResponse.builder()
+    public static QuerySummary toQuerySummary(Query query) {
+        return QuerySummary.builder()
                 .queryId(query.getId())
                 .title(query.getTitle())
                 .status(query.getStatus())
@@ -54,8 +58,16 @@ public class QueryMapper {
                 .build();
     }
 
-    public static AdminQuerySummaryResponse toQuerySummaryAdminResponse(Query query) {
-        return AdminQuerySummaryResponse.builder()
+    public static QuerySummaryResponse toQuerySummaryResponse(List<QuerySummary> queries, QueryStats stats) {
+
+        return QuerySummaryResponse.builder()
+                .queries(queries)
+                .queryStats(stats)
+                .build();
+    }
+
+    public static AdminQuerySummary toAdminQuerySummary(Query query) {
+        return AdminQuerySummary.builder()
                 .queryId(query.getId())
                 .title(query.getTitle())
                 .status(query.getStatus())
@@ -65,6 +77,14 @@ public class QueryMapper {
                 .emailId(query.getUser().getEmailId())
                 .username(query.getUser().getUsername())
                 .department(query.getUser().getDepartment().name())
+                .build();
+    }
+
+    public static AdminQuerySummaryResponse toAdminQuerySummaryResponse(List<AdminQuerySummary> queries, QueryStats stats) {
+
+        return AdminQuerySummaryResponse.builder()
+                .queries(queries)
+                .queryStats(stats)
                 .build();
     }
 
