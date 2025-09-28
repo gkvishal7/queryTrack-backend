@@ -55,6 +55,7 @@ public class UserMapper {
                 .emailId(user.getEmailId())
                 .username(user.getUsername())
                 .phoneNumber(user.getPhoneNumber())
+                .department(user.getDepartment())
                 .role(user.getRole())
                 .build();
     }
