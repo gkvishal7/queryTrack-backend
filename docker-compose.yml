@@ -1,4 +1,3 @@
-
 services:
   db:
     image: postgres:16
@@ -7,34 +6,63 @@ services:
       POSTGRES_DB: queryTrack
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Kolkata
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      
-    healthcheck: # <--- ADD THIS
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d queryTrack"] # Adjust user/db if different
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d queryTrack"]
       interval: 5s
       timeout: 5s
       retries: 5
-      start_period: 10s # Give some time for DB to fully start before first health check
+      start_period: 10s
 
-
-  app:
-    build: .
-    image: query-track-app:latest
-    container_name: query-track-app
-    ports:
-      - "8080:8080"
+  identity-service:
+    build:
+      context: .
+      dockerfile: identity-service/dockerfile
+    image: query-track-identity-service:latest
+    container_name: query-track-identity-service
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
     environment:
-      SPRING_PROFILES_ACTIVE: dev
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Kolkata}
       DB_URL: jdbc:postgresql://db:5432/queryTrack
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
-      SECRET_KEY: ${SECRET_KEY}
       ISSUER: ${ISSUER}
+      JWT_PRIVATE_KEY_PEM: ${JWT_PRIVATE_KEY_PEM}
+      INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY}
+      QUERY_SERVICE_URL: http://query-service:8082
+      TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
+
+  query-service:
+    build:
+      context: .
+      dockerfile: query-service/dockerfile
+    image: query-track-query-service:latest
+    container_name: query-track-query-service
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+    environment:
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Kolkata}
+      DB_URL: jdbc:postgresql://db:5432/queryTrack
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ISSUER: ${ISSUER}
+      JWT_PUBLIC_KEY_PEM: ${JWT_PUBLIC_KEY_PEM}
+      INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY}
+      IDENTITY_SERVICE_URL: http://identity-service:8081
+      TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
 
 volumes:
   pgdata:

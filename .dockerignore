@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+.idea
+**/*.iml
+**/target
+**/.DS_Store
+.env
+.env.*
+docs
+scripts
+*.py

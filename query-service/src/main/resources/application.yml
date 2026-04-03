@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: query-service
+  jackson:
+    time-zone: ${APP_TIME_ZONE:Asia/Kolkata}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/queryTrack}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    generate-ddl: false
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        default_schema: query_service
+        format_sql: false
+        jdbc:
+          time_zone: ${APP_TIME_ZONE:Asia/Kolkata}
+    show-sql: false
+  flyway:
+    enabled: true
+    schemas: query_service
+    default-schema: query_service
+    locations: classpath:db/migration
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+jwt:
+  public-key-pem: ${JWT_PUBLIC_KEY_PEM}
+  issuer: ${ISSUER:queryTrackApp}
+
+internal:
+  api-key: ${INTERNAL_SERVICE_API_KEY}
+
+services:
+  identity:
+    base-url: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+server:
+  port: 8082
+  error:
+    include-stacktrace: always
+    include-message: always
+
+app:
+  time-zone: ${APP_TIME_ZONE:Asia/Kolkata}
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.vishal.queryTrack: INFO
