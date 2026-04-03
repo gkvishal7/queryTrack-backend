@@ -22,7 +22,7 @@ services:
     build:
       context: .
       dockerfile: identity-service/dockerfile
-    image: query-track-identity-service:latest
+    image: ${IDENTITY_IMAGE:-query-track-identity-service:latest}
     container_name: query-track-identity-service
     depends_on:
       db:
@@ -45,7 +45,7 @@ services:
     build:
       context: .
       dockerfile: query-service/dockerfile
-    image: query-track-query-service:latest
+    image: ${QUERY_IMAGE:-query-track-query-service:latest}
     container_name: query-track-query-service
     depends_on:
       db:

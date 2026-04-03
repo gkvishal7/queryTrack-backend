@@ -1,0 +1,34 @@
+services:
+  identity-service:
+    image: ${IDENTITY_IMAGE}
+    container_name: query-track-identity-service
+    ports:
+      - "8081:8081"
+    environment:
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Kolkata}
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ISSUER: ${ISSUER}
+      JWT_PRIVATE_KEY_PEM: ${JWT_PRIVATE_KEY_PEM}
+      INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY}
+      QUERY_SERVICE_URL: http://query-service:8082
+      TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
+
+  query-service:
+    image: ${QUERY_IMAGE}
+    container_name: query-track-query-service
+    ports:
+      - "8082:8082"
+    environment:
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Kolkata}
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ISSUER: ${ISSUER}
+      JWT_PUBLIC_KEY_PEM: ${JWT_PUBLIC_KEY_PEM}
+      INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY}
+      IDENTITY_SERVICE_URL: http://identity-service:8081
+      TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
