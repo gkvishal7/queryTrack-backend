@@ -2,7 +2,7 @@ name: QueryTrack CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, microservice-migration]
   workflow_dispatch:
 
 env:
