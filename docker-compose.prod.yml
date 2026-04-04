@@ -14,7 +14,7 @@ services:
       INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY}
       QUERY_SERVICE_URL: http://query-service:8082
       TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
-      JAVA_TOOL_OPTIONS: -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx256m -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
 
   query-service:
     image: ${QUERY_IMAGE}
@@ -31,4 +31,4 @@ services:
       INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY}
       IDENTITY_SERVICE_URL: http://identity-service:8081
       TZ: ${APP_TIME_ZONE:-Asia/Kolkata}
-      JAVA_TOOL_OPTIONS: -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx256m -Duser.timezone=${APP_TIME_ZONE:-Asia/Kolkata}
