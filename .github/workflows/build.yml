@@ -94,19 +94,49 @@ jobs:
 
       - name: Deploy services on EC2
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          ISSUER: ${{ secrets.ISSUER }}
+          JWT_PRIVATE_KEY_PEM: ${{ secrets.JWT_PRIVATE_KEY_PEM }}
+          JWT_PUBLIC_KEY_PEM: ${{ secrets.JWT_PUBLIC_KEY_PEM }}
+          INTERNAL_SERVICE_API_KEY: ${{ secrets.INTERNAL_SERVICE_API_KEY }}
+          APP_TIME_ZONE: ${{ secrets.APP_TIME_ZONE }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_PRIVATE_KEY }}
+          envs: REGISTRY,IDENTITY_IMAGE_NAME,QUERY_IMAGE_NAME,GITHUB_REPOSITORY_OWNER,DB_URL,DB_USERNAME,DB_PASSWORD,ISSUER,JWT_PRIVATE_KEY_PEM,JWT_PUBLIC_KEY_PEM,INTERNAL_SERVICE_API_KEY,APP_TIME_ZONE
           script: |
             set -e
 
-            export IDENTITY_IMAGE="${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IDENTITY_IMAGE_NAME }}:${{ github.sha }}"
-            export QUERY_IMAGE="${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.QUERY_IMAGE_NAME }}:${{ github.sha }}"
+            export IDENTITY_IMAGE="${REGISTRY}/${GITHUB_REPOSITORY_OWNER}/${IDENTITY_IMAGE_NAME}:${{ github.sha }}"
+            export QUERY_IMAGE="${REGISTRY}/${GITHUB_REPOSITORY_OWNER}/${QUERY_IMAGE_NAME}:${{ github.sha }}"
+
+            if docker compose version >/dev/null 2>&1; then
+              COMPOSE_CMD="docker compose"
+            else
+              sudo apt-get update
+              sudo apt-get install -y docker-compose-plugin
+              COMPOSE_CMD="docker compose"
+            fi
 
             cat /home/${{ secrets.EC2_USERNAME }}/github_pat.txt | docker login ${{ env.REGISTRY }} -u ${{ github.repository_owner }} --password-stdin
 
             cd "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend"
 
-            docker compose -f "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend/docker-compose.prod.yml" --env-file "/home/${{ secrets.EC2_USERNAME }}/app.env" pull identity-service query-service
-            docker compose -f "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend/docker-compose.prod.yml" --env-file "/home/${{ secrets.EC2_USERNAME }}/app.env" up -d --remove-orphans db identity-service query-service
+            cat > "/home/${{ secrets.EC2_USERNAME }}/app.env" <<EOF
+            DB_URL=${DB_URL}
+            DB_USERNAME=${DB_USERNAME}
+            DB_PASSWORD=${DB_PASSWORD}
+            ISSUER=${ISSUER}
+            JWT_PRIVATE_KEY_PEM=${JWT_PRIVATE_KEY_PEM}
+            JWT_PUBLIC_KEY_PEM=${JWT_PUBLIC_KEY_PEM}
+            INTERNAL_SERVICE_API_KEY=${INTERNAL_SERVICE_API_KEY}
+            APP_TIME_ZONE=${APP_TIME_ZONE:-Asia/Kolkata}
+            EOF
+
+            $COMPOSE_CMD -f "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend/docker-compose.prod.yml" --env-file "/home/${{ secrets.EC2_USERNAME }}/app.env" pull identity-service query-service
+            $COMPOSE_CMD -f "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend/docker-compose.prod.yml" --env-file "/home/${{ secrets.EC2_USERNAME }}/app.env" up -d --remove-orphans identity-service query-service
