@@ -117,10 +117,15 @@ jobs:
 
             if docker compose version >/dev/null 2>&1; then
               COMPOSE_CMD="docker compose"
-            else
-              sudo apt-get update
-              sudo apt-get install -y docker-compose-plugin
+            elif command -v dnf >/dev/null 2>&1; then
+              sudo dnf install -y docker-compose-plugin
               COMPOSE_CMD="docker compose"
+            elif command -v yum >/dev/null 2>&1; then
+              sudo yum install -y docker-compose-plugin
+              COMPOSE_CMD="docker compose"
+            else
+              echo "Unable to install docker compose plugin automatically on this host"
+              exit 1
             fi
 
             cat /home/${{ secrets.EC2_USERNAME }}/github_pat.txt | docker login ${{ env.REGISTRY }} -u ${{ github.repository_owner }} --password-stdin
