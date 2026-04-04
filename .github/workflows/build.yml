@@ -142,3 +142,10 @@ jobs:
 
             $COMPOSE_CMD -f "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend/docker-compose.prod.yml" --env-file "/home/${{ secrets.EC2_USERNAME }}/app.env" pull identity-service query-service
             $COMPOSE_CMD -f "/home/${{ secrets.EC2_USERNAME }}/querytrack-backend/docker-compose.prod.yml" --env-file "/home/${{ secrets.EC2_USERNAME }}/app.env" up -d --remove-orphans identity-service query-service
+
+            sudo nginx -t
+            sudo systemctl reload nginx
+
+            docker ps
+            curl -fsS http://127.0.0.1:8081/actuator/health
+            curl -fsS http://127.0.0.1:8082/actuator/health
