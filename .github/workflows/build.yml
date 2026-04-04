@@ -147,5 +147,17 @@ jobs:
             sudo systemctl reload nginx
 
             docker ps
-            curl -fsS http://127.0.0.1:8081/actuator/health
-            curl -fsS http://127.0.0.1:8082/actuator/health
+
+            for i in $(seq 1 18); do
+              if curl -fsS http://127.0.0.1:8081/actuator/health >/dev/null && curl -fsS http://127.0.0.1:8082/actuator/health >/dev/null; then
+                echo "Both services are healthy"
+                exit 0
+              fi
+              echo "Waiting for services to become healthy... attempt $i/18"
+              sleep 5
+            done
+
+            echo "Service health checks failed. Printing container logs."
+            docker logs query-track-identity-service --tail 100 || true
+            docker logs query-track-query-service --tail 100 || true
+            exit 1
